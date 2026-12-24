@@ -3537,8 +3537,8 @@ void main(){
             <div class="rs-acts"><button type="button" id="rsPdf">Завантажити PDF</button><button type="button" id="rsAgain">Пройти ще раз</button></div>
           </div>
         </aside>
-        <div class="qa" id="rsQa">
-          <button class="qa-q" type="button" aria-expanded="false" aria-controls="rsQaA"><span>Ваші відповіді</span><span class="qa-plus" aria-hidden="true"></span></button>
+        <div class="qa open" id="rsQa">
+          <button class="qa-q" type="button" aria-expanded="true" aria-controls="rsQaA"><span>Ваші відповіді</span><span class="qa-plus" aria-hidden="true"></span></button>
           <div class="qa-a" id="rsQaA" role="region"><ol class="rs-list">${test.qs.map((q, i) => `<li><span>${q}</span><b>${test.opts[res.a[i]][0]}</b></li>`).join('')}</ol></div>
         </div>
       </div>${otherTests(test)}`;
