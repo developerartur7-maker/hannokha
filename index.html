@@ -780,7 +780,8 @@ ul{list-style:none}
 .foot-bottom{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin-top:24px;padding-top:22px;border-top:1px solid rgba(255,244,236,.14);font-size:13px;color:rgba(255,244,236,.55)}
 .dev{display:inline-flex;align-items:center;gap:10px;color:rgba(255,244,236,.7);transition:color .3s}
 @media (hover:hover){.dev:hover{color:#fff}}
-.dev svg{height:12px;width:auto}
+.dev svg{height:12px;width:auto;color:#FFF4EC;opacity:.7;transition:opacity .3s}   /* solid paint, faded as one picture: the two letters D overlap and must not show it */
+@media (hover:hover){.dev:hover svg{opacity:1}}
 
 /* ---------- floating contact + mobile CTA ---------- */
 .fab{position:fixed;z-index:55;right:20px;bottom:20px;pointer-events:none;display:flex;flex-direction:column;align-items:flex-end;gap:10px;transition:opacity .5s var(--ease),transform .5s var(--ease)}
@@ -944,7 +945,7 @@ html.lock{overscroll-behavior:none}
 .law-body dd{color:var(--ink);overflow-wrap:anywhere}
 .pay-law{margin-top:14px}
 .bstep[data-step="pay"] .pay-law{margin-top:-6px}
-.m-menu{place-items:stretch;padding:0;background:transparent}
+.m-menu{z-index:79;place-items:stretch;padding:0;background:transparent}   /* under the other windows: the booking opens over it */
 .m-menu .m-box{width:100%;max-height:none;height:100%;border-radius:0;background:var(--c0);color:var(--c4);display:flex;flex-direction:column;padding:96px var(--pad) 32px}
 .m-menu .bg{position:absolute;inset:0;z-index:0;background:radial-gradient(40% 30% at 80% 20%,rgba(241,216,205,.3),transparent 70%),radial-gradient(50% 40% at 10% 90%,rgba(162,60,69,.55),transparent 70%)}
 .m-menu nav{position:relative;display:grid;gap:4px}
@@ -1017,7 +1018,7 @@ html.lock{overscroll-behavior:none}
   .price{transform:none!important}
   .place{height:520px}
   .place::after{background:linear-gradient(0deg,rgba(250,246,243,.9) 0%,rgba(250,246,243,0) 55%)}
-  .place-card{top:auto;bottom:16px;left:16px;transform:none;width:calc(100% - 32px)}
+  .place-card{top:auto;bottom:16px;left:16px;transform:none;width:min(420px,calc(100% - 32px))}
   .qa-q{grid-template-columns:30px minmax(0,1fr) 36px;gap:10px;padding:20px 16px}
   .qa-plus{width:36px;height:36px}
   .qa-a p{padding:0 16px 22px 56px}
@@ -1549,9 +1550,9 @@ html.lock{overscroll-behavior:none}
   .freebie-txt .btn{grid-column:1 / -1;width:100%;margin-top:8px}
   /* messengers: three wide icons in one row */
   .band-in{align-items:stretch}
-  .band-in > .btn{margin:0 22px}   /* exactly as wide as the row of messengers under it */
+  .band-in > .btn{margin:0 calc(24px - var(--pad))}   /* 24px from the edge of the banner: as wide as the button on the test cards, and as the row of messengers under it */
   .band-msgr,.m-menu .band-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%}
-  .band-msgr{padding:0 22px}
+  .band-msgr{width:auto;margin-left:calc(24px - var(--pad));margin-right:calc(24px - var(--pad))}
   .band-msgr .small{grid-column:1 / -1;margin-bottom:4px}
   .band-msgr .msgr,.m-menu .msgr{justify-content:center;height:54px;padding:0}
   .band-msgr .msgr span,.m-menu .msgr span{display:none}
@@ -1567,7 +1568,7 @@ html.lock{overscroll-behavior:none}
   .rev{width:46vw}
   .wcard{width:46vw}
   .stg-foot .btn{width:auto}
-  .band-msgr{max-width:480px;margin-left:auto;margin-right:auto}
+  .band-msgr{width:436px;margin-left:auto;margin-right:auto}
   .band-in > .btn{align-self:center;width:436px;margin:0}
 }
 /* a phone held sideways: the menu in two columns, and it may scroll there if the screen is really short */
@@ -1808,7 +1809,7 @@ html.lock{overscroll-behavior:none}
           <div class="place-card">
             <h3 class="h3">Кабінет у Львові</h3>
             <p>вул. Японська, 9, 3 поверх</p>
-            <a class="btn btn-dark" href="https://www.google.com/maps/search/?api=1&query=%D0%9B%D1%8C%D0%B2%D1%96%D0%B2%2C%20%D0%B2%D1%83%D0%BB.%20%D0%AF%D0%BF%D0%BE%D0%BD%D1%81%D1%8C%D0%BA%D0%B0%2C%209" target="_blank" rel="noopener">Відкрити Google Maps</a>
+            <a class="btn btn-dark btn-block" href="https://www.google.com/maps/search/?api=1&query=%D0%9B%D1%8C%D0%B2%D1%96%D0%B2%2C%20%D0%B2%D1%83%D0%BB.%20%D0%AF%D0%BF%D0%BE%D0%BD%D1%81%D1%8C%D0%BA%D0%B0%2C%209" target="_blank" rel="noopener">Відкрити Google Maps</a>
           </div>
         </div>
       </div>
@@ -2904,7 +2905,7 @@ void main(){
   addEventListener('touchmove', holdPage, { passive: false });
   addEventListener('keydown', e => {
     if (!root.classList.contains('lock') || !/^(PageUp|PageDown|Home|End| |ArrowUp|ArrowDown)$/.test(e.key) || (e.target.closest && e.target.closest('input, textarea, select'))) return;
-    const m = $$('.modal.open').pop(); if (!m || !scrollsInside(document.activeElement, m)) e.preventDefault();
+    const m = stack[stack.length - 1]; if (!m || !scrollsInside(document.activeElement, m)) e.preventDefault();
   });
   function closeModal(m = stack[stack.length - 1]){
     if (!m) return;
@@ -2938,7 +2939,7 @@ void main(){
     const lw = el.closest('[data-law]'); if (lw){ e.preventDefault(); if (lw.closest('#vLaw')) go('#/' + lw.dataset.law); else openLaw(lw.dataset.law); return; }
     const soon = el.closest('[data-soon]'); if (soon){ e.preventDefault(); return; }
     const book = el.closest('[data-book]');
-    if (book){ e.preventDefault(); const inModal = book.closest('.modal'); if (inModal && inModal.id !== 'mBook') closeModal(inModal); openBooking({ fmt: book.dataset.format }); return; }
+    if (book){ e.preventDefault(); openBooking({ fmt: book.dataset.format }); return; }   // from the menu the booking opens over it: closing the booking brings the menu back
     const op = el.closest('[data-open]'); if (op){ openModal(op.dataset.open); return; }
     const qo = el.closest('.qopt'); if (qo){ pickFirst(qo); return; }
     const tst = el.closest('[data-test]'); if (tst){ const sel = tst.closest('.scard') && tst.closest('.scard').querySelector('.qopt.sel'); if (sel) startQuiz(tst.dataset.test, +sel.dataset.first); else go('#/tests/' + tst.dataset.test); return; }
@@ -3775,7 +3776,7 @@ void main(){
     B.contact = 'Telegram'; $$('.chip', form).forEach(x => x.classList.toggle('sel', x.dataset.c === 'Telegram')); setHandle();
     renderFmt(); renderCal(); renderSlots(); goStep(1);
   }
-  $('#doneTest').addEventListener('click', () => { if (form.closest('.m-book')) closeModal($('#mBook')); go('#/tests'); });
+  $('#doneTest').addEventListener('click', () => { if (form.closest('.m-book')) [...stack].forEach(m => closeModal(m)); go('#/tests'); });   // leaves for another page, so an open menu goes too
   function openBooking(o = {}){
     if (B.done) resetBooking();
     if (o.fmt){ B.fmt = o.fmt; renderFmt(); }
@@ -3785,7 +3786,7 @@ void main(){
     modalBox.appendChild(form);
     openModal('mBook');
   }
-  function restoreBooking(){ if (form.parentElement !== slot) slot.appendChild(form); }
+  function restoreBooking(){ if (!$('#mBook').classList.contains('open') && form.parentElement !== slot) slot.appendChild(form); }
   renderFmt(); renderCal(); renderSlots(); updateNav();
 
   /* =====================================================================
