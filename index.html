@@ -1445,6 +1445,12 @@ html.lock{overscroll-behavior:none}
   .place-card{padding-left:22px;padding-right:22px}
   .view .h2{font-size:37px}
 }
+/* phones and tablets: the booking buttons are as tall as the ones on the test cards */
+@media (max-width:860px){.price .btn,.why-cta .btn{height:58px}}
+@media (max-width:600px){
+  .why-cta{width:100%}
+  .why-cta .btn,.foot-top .btn{width:100%}
+}
 /* the first screen is taller than such a phone, so it scrolls away normally instead of being covered half-read */
 @media (max-width:860px) and (max-height:500px){
   .hero{position:relative;height:auto;min-height:100vh;min-height:100svh}
@@ -3577,6 +3583,7 @@ void main(){
     const y = link || firstTime ? 0 : pageY.get(r.key) || 0;
     page = r.key; root.classList.add('paged'); history.scrollRestoration = 'manual';
     root.classList.remove('curtain', 'slide-book'); footWrap.classList.remove('stick'); footIn.forEach(w => { w.style.transform = w.style.opacity = ''; });
+    driftHeads.forEach(o => { o.k = -1; o.ws.forEach(([w]) => { w.style.transform = ''; }); });   // the footer title is shared with the pages: never leave its words half-way
     if (r.v === 'tests'){ filterTests(); labelCards(tGrid); }
     if (r.v === 'test') renderTest(r.t);
     if (r.v === 'result') renderResult(r.t, resultOf(r.t));
@@ -3952,12 +3959,12 @@ void main(){
     } else if (eduPhoto.style.clipPath) calmPhone();
     // headings slide in from both sides while they come up the screen
     {
-      const D = Math.min(90, innerWidth * 0.07);
+      const D = sm ? 14 : Math.min(90, innerWidth * 0.07);   // phones: less than the side margin, so no word is cut by the edge
       driftHeads.forEach(o => {
         const r = o.h.getBoundingClientRect(); if (r.bottom < -60 || r.top > vh + 60) return;
         const k = Math.pow(1 - clamp((vh - r.top) / (vh * 0.55)), 3);
         if (Math.abs(k - o.k) < 0.0008) return; o.k = k;
-        o.ws.forEach(([w, side]) => { w.style.transform = k < 0.001 ? '' : `translate3d(${(side * k * D).toFixed(1)}px,0,0)`; });
+        o.ws.forEach(([w, side]) => { w.style.transform = k < 0.001 ? '' : `translate3d(${(k * (side < 0 ? -Math.min(D, Math.max(8, r.left - 6)) : D)).toFixed(1)}px,0,0)`; });   // words from the left start inside the screen
       });
     }
     // booking: the quote on the photo lights up word by word as you read down
