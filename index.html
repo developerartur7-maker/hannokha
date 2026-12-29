@@ -3954,6 +3954,10 @@ void main(){
       const x = vp.scrollLeft, land = x - (e.timeStamp - d.t > 90 ? 0 : d.v * 260), fwd = land >= d.s;
       let best = offs.reduce((q, o) => Math.abs(o - land) < Math.abs(q - land) ? o : q, offs[0]);
       if (Math.abs(x - d.s) > 40 && Math.abs(best - d.s) < 4) best = (fwd ? offs.find(o => o > d.s + 4) : [...offs].reverse().find(o => o < d.s - 4)) ?? best;   // a clear pull always moves on
+      if (stack){   // wide cards: one pull, one test, however fast the hand was
+        const near = v => offs.reduce((q, o, i) => Math.abs(o - v) < Math.abs(offs[q] - v) ? i : q, 0), i0 = near(d.s), i1 = offs.indexOf(best);
+        best = offs[clamp(i1, i0 - 1, i0 + 1)];
+      }
       to(best);
     };
     addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
