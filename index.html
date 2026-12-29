@@ -173,16 +173,16 @@ ul{list-style:none}
 @media (max-width:1100px){ .stg-line{white-space:normal;text-wrap:balance} }
 .stg-index{position:absolute;z-index:3;right:clamp(26px,3vw,44px);top:50%;transform:translateY(-50%);display:grid;gap:2px;padding-left:24px}
 .stg-rail{position:absolute;left:0;top:10px;bottom:10px;width:2px;border-radius:2px;background:rgba(255,244,236,.2);overflow:hidden}
-.stg-rail i{position:absolute;left:0;top:0;width:100%;height:var(--p,0);background:var(--c4)}
+.stg-rail i{position:absolute;inset:0;background:var(--c4);transform:scaleY(var(--p,0));transform-origin:50% 0}   /* creeps down along the topic on show */
 .stg-ix{display:flex;align-items:center;gap:14px;padding:7px 0;font-size:15px;text-align:left;color:rgba(255,244,236,.5);transition:color .4s var(--ease)}
 .stg-ix b{font:500 11px/1 var(--text);letter-spacing:.1em;font-variant-numeric:tabular-nums;opacity:.75}
 @media (hover:hover){.stg-ix:hover{color:rgba(255,244,236,.85)}}
 .stg-ix.on{color:var(--c4)}
 .stg-m{display:none}
 .stg-step{position:absolute;z-index:3;right:clamp(26px,3vw,44px);bottom:clamp(26px,3vw,44px);display:flex;gap:8px}
-.stg-step .arrow,.dark .strip-bar .arrow{border-color:rgba(255,244,236,.3);color:var(--c4)}
+.stg-step .arrow{border-color:rgba(255,244,236,.3);color:var(--c4)}
 .stg-step .arrow{background:rgba(255,244,236,.08);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
-@media (hover:hover){.stg-step .arrow:hover,.dark .strip-bar .arrow:hover{background:var(--c4);border-color:var(--c4);color:var(--c0)}}
+@media (hover:hover){.stg-step .arrow:hover{background:var(--c4);border-color:var(--c4);color:var(--c0)}}
 @media (hover:hover) and (pointer:fine){.stg{cursor:grab}}
 .stg.drag,.stg.drag *{cursor:grabbing!important}
 /* the one big moment: a WebGL layer replaces the photo stack once every texture is ready */
@@ -251,7 +251,7 @@ ul{list-style:none}
 .tl-logo{display:block;width:96px;height:96px;border-radius:50%;box-shadow:0 14px 30px -18px rgba(27,5,7,.45)}
 @media (max-width:1240px){.tl-row.has-logo{grid-template-columns:96px minmax(0,1fr);row-gap:12px} .has-logo .tl-logo{grid-row:1 / span 2} .has-logo .pill{grid-column:2;justify-self:start}}
 
-/* ---------- rows moved by hand (certificates, tests, reviews, why): the browser scrolls them sideways, the page scroll never does ---------- */
+/* ---------- rows moved by hand (certificates, tests, reviews): the browser scrolls them sideways, the page scroll never does ---------- */
 .hs{position:relative;padding:clamp(96px,10vw,150px) 0}
 .hs-viewport{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;scroll-padding-inline:var(--side)}
 .hs-viewport::-webkit-scrollbar{display:none}
@@ -270,8 +270,7 @@ ul{list-style:none}
 .strip-bar[hidden]{display:none}
 .arrow[disabled]{opacity:.35;pointer-events:none}
 .strip-rail{flex:1;height:2px;margin-left:16px;border-radius:2px;background:rgba(86,16,25,.12);overflow:hidden}
-.strip-rail i{display:block;height:100%;border-radius:2px;background:var(--c1);transform:scaleX(0);transform-origin:0 50%}
-.dark .strip-rail{background:rgba(255,244,236,.18)} .dark .strip-rail i{background:var(--c4)}
+.strip-rail i{display:block;height:100%;border-radius:2px;background:var(--c1);opacity:.5;transform:scaleX(0);transform-origin:0 50%}
 /* certificates and reviews: room for the hover lift and the full card shadow; the negative margins take it back from the layout */
 .hs:not(.why) .hs-viewport{margin:-10px 0 -68px}
 .hs:not(.why) .hs-track{padding:18px var(--side) 96px}
@@ -443,25 +442,22 @@ ul{list-style:none}
 .qa.open .qa-a{height:auto}
 .qa-a p{font-size:15.5px;line-height:1.7;color:var(--ink-2);padding:0 80px 26px 84px;max-width:720px}
 
-/* ---------- 9. why: the heading on the left stands still, the row of cards beside it is moved by hand; cards go from the darkest to the lightest tone ---------- */
+/* ---------- 9. why: pinned strip like the Dizev «Work process» block, the only one that moves with the page scroll; cards go from the darkest to the lightest tone ---------- */
 .why{position:relative;isolation:isolate;color:var(--c4);background:var(--c1)}
 .why-bg{position:absolute;inset:0;z-index:0;pointer-events:none}
 .why-bg-in{position:sticky;top:0;height:100vh;overflow:hidden}
 .why-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(27,5,7,.42),rgba(27,5,7,.2) 45%,rgba(27,5,7,.5));pointer-events:none}
 .why-bg-in::after{content:"";position:absolute;inset:0;opacity:.14;mix-blend-mode:overlay;background-image:var(--grain)}
-.why .hs-pin{position:sticky;top:0;z-index:1}
-.why-grid{--gapl:28px;display:grid;grid-template-columns:calc(var(--side) + min(480px,37vw) + clamp(8px,3vw,48px)) minmax(0,1fr);align-items:end}
-.why-row{min-width:0}
-.why-row .hs-viewport{scroll-padding-left:var(--gapl);-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--gapl));mask-image:linear-gradient(90deg,transparent,#000 var(--gapl))}   /* cards leave under a soft edge next to the heading */
-.why-track{align-items:stretch;gap:clamp(16px,1.6vw,24px);padding:0 var(--side) 0 var(--gapl)}
-.why-row .strip-bar{margin-top:28px;padding:0 var(--side) 0 var(--gapl)}
-.why-intro{display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:22px;padding:0 0 76px var(--side)}   /* its last line stands level with the bottom of the cards */
+.why .hs-pin{position:sticky;top:0;z-index:1;display:flex;flex-direction:column;overflow:hidden}
+.why-view{overflow:hidden}
+.why-track{display:flex;width:max-content;align-items:stretch;gap:clamp(16px,1.6vw,24px);padding:0 var(--pad);will-change:transform}
+.why-intro{flex:none;width:calc(62vw - var(--pad));display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:22px;padding-bottom:4px}
 .why-intro > *{max-width:480px}
 .why-intro .lead{max-width:34ch}
 .why-cta{display:grid;gap:12px;justify-items:start;margin-top:10px}
 .why-cta span{font-size:13px;color:rgba(255,244,236,.6)}
 /* smaller cards: icon ring and a small index on top, the title with its description under it at the bottom */
-.wcard{flex:none;position:relative;width:clamp(320px,25vw,390px);min-height:clamp(420px,56vh,500px);display:flex;flex-direction:column;justify-content:space-between;gap:48px;
+.wcard{flex:none;position:relative;width:clamp(340px,28vw,430px);min-height:clamp(420px,56vh,500px);display:flex;flex-direction:column;justify-content:space-between;gap:48px;
   padding:clamp(28px,2.4vw,36px);border-radius:var(--r-lg);border:1px solid rgba(255,244,236,.1);box-shadow:0 50px 100px -50px rgba(0,0,0,.75);color:var(--c4);overflow:hidden;isolation:isolate}
 .wcard::before{content:"";position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity .5s var(--ease);background:radial-gradient(340px circle at var(--mx,50%) var(--my,50%),rgba(255,244,236,.14),transparent 70%)}
 @media (hover:hover){.wcard:hover::before{opacity:1}}
@@ -1011,13 +1007,13 @@ html.lock{overscroll-behavior:none}
   .edu-grid,.faq-grid,.book{grid-template-columns:minmax(0,1fr)}
   .why-track{gap:12px;padding-bottom:6px}
   .strip-bar .arrow,.stg-step .arrow{width:44px;height:44px}
-  .why .hs-pin{position:relative}
-  .why-grid{--gapl:var(--pad);display:block}
-  .why-intro{padding:0 var(--pad) 32px}
-  .why-row .hs-viewport{-webkit-mask-image:none;mask-image:none}
-  .why-row .strip-bar{margin-top:16px}
+  .swipe .why .hs-pin{position:relative;top:auto}
+  .swipe .why{height:auto}
+  .swipe .why-view{overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;scroll-padding-inline:var(--pad)}
+  .swipe .why-track{transform:none!important}
+  .swipe .why-intro{width:auto;padding:0 var(--pad) 32px}   /* app.js lifts it out of the strip there */
   .why-intro .h2{max-width:none}
-  .wcard{width:78vw;max-width:340px;min-height:380px;gap:28px}
+  .wcard{width:78vw;max-width:340px;min-height:380px;gap:28px;scroll-snap-align:start}
   .band,.scard-in{clip-path:inset(0 round 32px);border-radius:32px}
   .edu-photo,.faq-card{position:relative;top:0;aspect-ratio:4/4.2}
   .faq-card{display:none}
@@ -1530,7 +1526,7 @@ html.lock{overscroll-behavior:none}
   .stg-index{top:37px;right:88px;left:130px;transform:none;display:block;height:2px;padding:0}
   .stg-ix{display:none}
   .stg-rail{inset:0;width:auto}
-  .stg-rail i{width:var(--p,0);height:100%}
+  .stg-rail i{transform:scaleX(var(--p,0));transform-origin:0 50%}
   .stg-body{left:22px;right:22px;bottom:22px;gap:14px}
   .stg-titles{font-size:clamp(31px,9.6vw,52px)}
   .stg-foot{gap:18px}
@@ -1551,7 +1547,9 @@ html.lock{overscroll-behavior:none}
   .rev blockquote{flex:none;-webkit-line-clamp:4;font-size:20px;margin:10px 0 14px}   /* whole lines only: the text never shrinks to fit */
   .rev-add,.rev-add .btn{width:100%}
   .wcard{min-height:0;height:clamp(340px,calc(100vh - 200px),450px);height:clamp(340px,calc(100svh - 200px),450px)}
-  .why-intro{gap:18px}
+  /* why: the strip moves with the scroll and follows a sideways finger */
+  html:not(.swipe) .why-view{touch-action:pan-y}
+  html:not(.swipe) .why-intro{width:calc(100vw - var(--pad) - 44px);padding:0;gap:18px}
   .tests-all{width:100%}
   .tests-all .btn{width:100%}
   .scard-in{grid-template-rows:minmax(0,1fr);min-height:clamp(352px,calc(100vh - 196px),480px);min-height:clamp(352px,calc(100svh - 196px),480px);background:var(--c1)}
@@ -1861,17 +1859,18 @@ html.lock{overscroll-behavior:none}
       </div>
     </section>
 
-    <!-- 9. Why: the heading stands still, the cards beside it are moved by hand -->
+    <!-- 9. Why: pinned; the heading and tall cards slide right to left while you scroll (the Dizev «Work process» idea) -->
     <section class="hs why dark" id="why" data-nav="dark">
       <div class="why-bg" aria-hidden="true"><div class="why-bg-in"><canvas class="silk" data-focus="0.12"></canvas><span class="why-shade"></span><span class="why-dim"></span></div></div>
       <div class="hs-pin">
-        <div class="why-grid">
+        <div class="why-view">
+          <div class="why-track" id="whyTrack">
             <div class="why-intro">
               <h2 class="h2" data-split>Чому пацієнти <span class="tone">обирають мене</span></h2>
               <p class="lead">Кілька принципів, на яких тримається моя робота з кожним пацієнтом.</p>
               <div class="why-cta"><button class="btn btn-light" type="button" data-book data-magnet>Записатися на консультацію</button><span>Підтвердження протягом дня</span></div>
             </div>
-            <div class="why-row"><div class="hs-viewport" data-what="Принципи роботи"><div class="hs-track why-track" id="whyTrack"></div></div></div>
+          </div>
         </div>
       </div>
     </section>
@@ -2387,6 +2386,7 @@ html.lock{overscroll-behavior:none}
   // phones get the same scroll effects as the computer. «swipe» is the plain version without them: reduced motion and phones held sideways
   const setMode = () => { const sw = small() && (!motion || screenH() < 500); root.classList.toggle('swipe', sw); return sw; };
   const pinned = () => small() && !root.classList.contains('swipe');
+  const tight = () => small() && screenH() < 620;   // small phones: a pinned strip needs the whole height
   setMode();
   const us = (id, w = 900) => `https://images.unsplash.com/photo-${id}?w=${w}&q=72&auto=format&fit=crop`;
   const icon = (id, cls = 'ico') => `<svg class="${cls}"><use href="#${id}"/></svg>`;
@@ -3026,7 +3026,7 @@ void main(){
     scrollToY($$('section', vlBody)[+b.dataset.i].getBoundingClientRect().top + scrollY - nav.offsetHeight - 40);
   });
 
-  /* ---------- requests (stage): one picture melts into the next by hand (a finger or the mouse, the arrows, the list), never by the page scroll ---------- */
+  /* ---------- requests (stage): one picture melts into the next by itself every five seconds, or by hand (a finger or the mouse, the arrows, the list); never by the page scroll ---------- */
   const stgImgs = $$('#stgImgs .stg-img'), stgTs = $$('#stgTitles .stg-t'), stgLs = $$('#stgLines .stg-line'), stgIx = $$('.stg-ix'), stgSteps = $$('.stg-step .arrow');
   let reqI = 0, stgA = -1, stgTH = 0, stgMixed = [0, 0, 0];
   const smooth01 = t => t * t * (3 - 2 * t);
@@ -3064,23 +3064,46 @@ void main(){
       stgIx.forEach((b, j) => b.classList.toggle('on', j === a));
       $('#stgCount').textContent = `${pad2(a + 1)} / ${pad2(N)}`;
     }
-    $('#stgRail').style.setProperty('--p', ((lo + (hi - lo) * e + 1) / N * 100).toFixed(2) + '%');
   }
   let stgI = 0, stgGoal = 0, stgTw = null, stgT = 0;   // the picture at rest, the one asked for, the melt under way
-  const STG_MS = 820;
-  function stgAim(i){ stgGoal = clamp(i, 0, REQS.length - 1); stgSteps[0].disabled = stgGoal === 0; stgSteps[1].disabled = stgGoal === REQS.length - 1; }
+  const STG_MS = 820, STG_STAY = 5000;   // the melt itself, and how long a picture stays
+  // the line creeps along the picture on show (stgF: how much of its time is gone) and the next one comes when it gets to the end
+  const stgBox = $('#stg'), stgRail = $('#stgRail'), stgCount = $('#stgCount');
+  let stgF = 0, stgL = 0, stgDrag = null, stgHold = false, stgSeen = false, stgOver = false, stgY = scrollY, stgMv = 0;
+  const stgLine = v => { stgL = v; stgRail.style.setProperty('--p', (v / REQS.length).toFixed(4)); };
+  new IntersectionObserver(es => { stgSeen = es[es.length - 1].intersectionRatio >= 0.5; }, { threshold: [0, 0.5, 1] }).observe(stgBox);
+  stgBox.addEventListener('pointerdown', () => { stgHold = true; });
+  ['pointerup', 'pointercancel'].forEach(k => addEventListener(k, () => { stgHold = false; }));
+  $('#stgMore').addEventListener('pointerenter', e => { stgOver = e.pointerType === 'mouse'; });
+  $('#stgMore').addEventListener('pointerleave', () => { stgOver = false; });
+  // it waits while the banner is off the screen, the page is being scrolled, a window is open, a finger holds the picture, or the button is about to be pressed
+  const stgRuns = now => stgSeen && !stgHold && !stgOver && now - stgMv > 250 && !root.classList.contains('lock') && !(kbd && stgBox.contains(document.activeElement));
+  function stgAim(i){ stgF = 0; stgGoal = clamp(i, 0, REQS.length - 1); stgSteps[0].disabled = stgGoal === 0; stgSteps[1].disabled = stgGoal === REQS.length - 1; }
   function stgNext(){
     if (stgGoal === stgI) return;
     const fwd = stgGoal > stgI;
     stgTw = { lo: Math.min(stgI, stgGoal), hi: Math.max(stgI, stgGoal), a: fwd ? 0 : 1, b: fwd ? 1 : 0, p: 0, ms: STG_MS, ease: smooth01 };
   }
-  function stgTo(i){
+  function stgTo(i, self){
+    stgCount.setAttribute('aria-live', self ? 'off' : 'polite');   // screen readers hear only the changes the visitor asked for
     stgAim(i);
-    if (!motion){ stgI = stgGoal; stageMix(stgI, stgI, 0); return; }
+    if (!motion){ stgI = stgGoal; stageMix(stgI, stgI, 0); stgLine(stgI + 1); return; }
     if (!stgTw) stgNext();
   }
   function stageTick(now){
     const dt = clamp(now - stgT, 0, 250); stgT = now;   // real time: on a slow phone the melt has fewer frames, not a longer life
+    if (scrollY !== stgY){ stgY = scrollY; stgMv = now; }
+    stageMelt(dt);
+    if (!motion) return;
+    if (!stgTw && stgDrag == null && stgRuns(now)){
+      stgF = Math.min(1, stgF + dt / STG_STAY);
+      const n = (stgI + 1) % REQS.length;   // after the last one it starts again
+      if (stgF === 1 && stgImgs[n].firstElementChild.complete) stgTo(n, true);
+    }
+    const goal = stgDrag != null ? stgDrag : stgTw ? (stgTw.b ? stgTw.hi : stgTw.lo) : stgI + stgF;
+    if (Math.abs(goal - stgL) > 0.0005) stgLine(Math.abs(goal - stgL) < 0.002 ? goal : stgL + (goal - stgL) * (1 - Math.exp(-dt / 120)));
+  }
+  function stageMelt(dt){
     const w = stgTw; if (!w) return;
     const end = w.b ? w.hi : w.lo;
     w.p = Math.min(1, w.p + dt / (stgGoal === end ? w.ms : w.ms * 0.35));   // another step is already asked for: hurry
@@ -3108,17 +3131,17 @@ void main(){
       const dt = Math.max(1, e.timeStamp - t); v = v * 0.5 + (e.clientX - x) / dt * 0.5; x = e.clientX; t = e.timeStamp;
       at = clamp(from - (e.clientX - x0) / (stg.offsetWidth * 0.8), 0, LAST);
       const lo = Math.min(Math.floor(at), Math.max(0, LAST - 1));
-      stageMix(lo, lo + 1, at - lo);
+      stgDrag = at; stageMix(lo, lo + 1, at - lo);
     });
     const end = e => {
       if (e.pointerId !== id) return; id = null;
-      if (!on) return; on = false; stg.classList.remove('drag'); eatClick(stg);
+      if (!on) return; on = false; stgDrag = null; stg.classList.remove('drag'); eatClick(stg);
       if (e.type === 'pointercancel' || e.timeStamp - t > 90) v = 0;
       const lo = Math.min(Math.floor(at), Math.max(0, LAST - 1)), k = at - lo;
       const go = Math.abs(v) > 0.25 ? -Math.sign(v) : Math.abs(at - from) > 0.13 ? Math.sign(at - from) : 0;   // a flick, or a pull of a few centimetres, is enough
       const to = go > 0 ? (k > 0.001 ? lo + 1 : lo) : go < 0 ? lo : Math.round(at);
       stgAim(to);
-      if (!motion){ stgI = to; stageMix(to, to, 0); return; }
+      if (!motion){ stgI = to; stageMix(to, to, 0); stgLine(to + 1); return; }
       const b = to > lo ? 1 : 0;
       stgTw = { lo, hi: lo + 1, a: k, b, p: 0, ms: clamp(Math.abs(b - k) * STG_MS, 220, STG_MS), ease: q => 1 - Math.pow(1 - q, 3) };
     };
@@ -3232,7 +3255,7 @@ void main(){
       }
     };
   })();
-  stageMix(0, 0, 0); stgAim(0);
+  stageMix(0, 0, 0); stgAim(0); stgLine(motion ? 0 : 1);
 
   /* ---------- water ripple on every photo: one shared WebGL canvas moves to the photo under the pointer ----------
      Duotone photos are drawn with the same shader colouring as .duo; the portraits are drawn as they are. */
@@ -3875,7 +3898,7 @@ void main(){
   const nav = $('#nav'), stage = $('#heroStage'), dim = $('#heroDim'), heroContent = $('#heroContent'), portrait = $('#portrait');
   const sheets = $('.sheets'), darkZones = $$('.sheets [data-nav="dark"]'), booking = $('#booking'), foot = $('.foot');
   const mqRows = $$('.mq-row'), tl = $('#timeline'), tlFill = $('#tlFill'), tlGroups = $$('.tl-group'), tlRows = $$('.tl-row');
-  const reqSec = $('#requests'), stgBox = $('#stg'), tlLine = $('.tl-line');
+  const reqSec = $('#requests'), tlLine = $('.tl-line');
   const ctaBand = $('#cta'), ctaIn = $('#cta .band-in'), priceGrid = $('#priceGrid'), priceSlots = $$('#priceGrid .price-slot');
   const bookVisual = $('.book-visual'), quoteWords = $$('.book-quote .qw'), footWrap = $('.foot-wrap'), footIn = $$('.foot > .wrap');
   let bookWave = false, whyOn = false;
@@ -3891,6 +3914,8 @@ void main(){
     t.style.setProperty('--wtxt', Math.max(...$$('.wcard-txt', t).map(x => x.offsetHeight)) + 'px');
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { alignWhy(); sizeStrips(); });
+  const whyIntro = $('.why-intro'), whyTrack = $('#whyTrack');
+  let whyRange = 0, whyRun = 0, whyPad = 0, whyTop = 0;   // how far the strip goes, how much page scroll that takes, and where it is pinned
   const eduGrid = $('.edu-grid'), eduPhoto = $('#eduPhoto'), eduImg = $('#eduPhoto > img'), eduBadge = $('#eduPhoto .edu-badge');
   const priceImgs = $$('.price-art img');
   // back to the plain look of the blocks that a phone drives with the scroll
@@ -3973,18 +3998,26 @@ void main(){
     root.style.setProperty('--vw', root.clientWidth + 'px');   // the width without the scrollbar: the rows start exactly where the headings do
     if (page) return;   // the home blocks are hidden and measure as zero
     const sw = setMode(), sm = small();
+    // swipe version: the why heading stands above the strip and only the cards are swiped
+    { const v = whyTrack.parentElement; if (sw){ if (whyIntro.parentElement === whyTrack){ v.before(whyIntro); v.scrollLeft = 0; } } else if (whyIntro.parentElement !== whyTrack) whyTrack.prepend(whyIntro); }
     alignWhy();
     priceGrid._c = null;   // card offsets for the deal-in are measured again after a resize
     if (sw) calmPhone();
     strips.forEach(x => x.size());
-    // why, on a computer: the block stays in place while the booking sheet slides up over it
-    if (sm){ whySec.style.height = whyPin.style.top = booking.style.marginTop = ''; root.classList.remove('slide-book'); }
+    // why: the section is as tall as its strip is wide, so the strip slides only while it is pinned
+    if (sm){ booking.style.marginTop = ''; root.classList.remove('slide-book'); }
+    if (sw){ whyRange = whyRun = 0; whySec.style.height = whyPin.style.top = whyTrack.style.transform = ''; }
     else {
-      const vh = innerHeight, navB = nav.offsetTop + nav.offsetHeight, h = whyPin.offsetHeight, cs = getComputedStyle(whySec), room = vh - navB;
-      const padT = parseFloat(cs.paddingTop) || 0, padB = parseFloat(cs.paddingBottom) || 0;
-      const top = Math.round(h <= room - 24 ? navB + (room - h) / 2 : vh - h - 24);   // centred under the nav, or bottom-aligned if taller
-      whyPin.style.top = top + 'px'; whySec.style.height = (padT + h + vh + padB) + 'px';
-      booking.style.marginTop = -(top + h + padB) + 'px'; root.classList.add('slide-book');
+      const vh = screenH(), navB = nav.offsetTop + nav.offsetHeight, bar = !sm ? 0 : tight() ? 6 : 76;   // bar: room for the chat icon at the bottom of a phone
+      whyRange = Math.max(0, whyTrack.scrollWidth - innerWidth);
+      whyRun = whyRange * (sm ? 0.62 : 1);   // phones: the strip runs a little faster than the finger, so the page does not get too long
+      const h = whyPin.offsetHeight, cs = getComputedStyle(whySec), room = vh - navB - bar, padB = parseFloat(cs.paddingBottom) || 0;
+      whyPad = parseFloat(cs.paddingTop) || 0;
+      whyTop = Math.round(h <= room - (sm ? 12 : 24) ? navB + (room - h) / 2 : vh - bar - h - (sm ? 10 : 24));   // centred under the nav, or bottom-aligned if taller
+      whyPin.style.top = whyTop + 'px';
+      const tail = sm ? 0 : vh;   // one more screen of pin, so the booking sheet slides up over it
+      whySec.style.height = (whyPad + h + whyRun + tail + padB) + 'px';
+      if (tail){ booking.style.marginTop = -(whyTop + h + padB) + 'px'; root.classList.add('slide-book'); }
     }
     // the timeline stops at the last group, nothing after it
     const last = tlGroups[tlGroups.length - 1];
@@ -4052,6 +4085,8 @@ void main(){
         priceImgs[i].style.transform = k < 0.0005 ? '' : `scale(${(1 + k * 0.28).toFixed(4)})`;
       });
     }
+    // why: the strip slides only while its pin is stuck: progress = how far the sticky pin has been carried
+    if (!sm || pn){ const p = clamp((whyTop - whyPad - whySec.getBoundingClientRect().top) / Math.max(1, whyRun)); whyTrack.style.transform = `translate3d(${(-p * whyRange).toFixed(1)}px,0,0)`; }
     // why → booking: the booking sheet slides up over the pinned why block, which sinks back a little; its photo and form follow
     if (!sm){
       const bt = booking.getBoundingClientRect().top, ov = clamp((vh - bt) / vh);
@@ -4148,6 +4183,29 @@ void main(){
     mqX += 0.35 + Math.abs(v) * 0.6;
     mqRows.forEach(r => { const t = r.firstElementChild, w = t.scrollWidth / 2 || 1; const x = ((mqX * (r.dataset.dir === '1' ? 1 : -1)) % w + w) % w; t.style.transform = `translate3d(${(-x).toFixed(1)}px,0,0)`; });
     if (!reduce) requestAnimationFrame(frame);
+  }
+  /* phones: the why strip moves with the page, and it also follows a sideways finger (touch-action:pan-y leaves the vertical scroll to the browser) */
+  {
+    const box = whyTrack.parentElement; let id = null, x = 0, y = 0, v = 0, t = 0, on = false, raf = 0;
+    const move = dx => {
+      const a = whySec.getBoundingClientRect().top + scrollY + whyPad - whyTop, y0 = scrollY;
+      if (y0 < a - 2 || y0 > a + whyRun + 2) return false;
+      scrollTo(0, clamp(y0 - dx * whyRun / Math.max(1, whyRange), a, a + whyRun)); return true;
+    };
+    box.addEventListener('pointerdown', e => { cancelAnimationFrame(raf); if (e.pointerType !== 'touch' || !pinned()) return; id = e.pointerId; x = e.clientX; y = e.clientY; t = e.timeStamp; v = 0; on = false; });
+    box.addEventListener('pointermove', e => {
+      if (e.pointerId !== id) return;
+      if (!on){ if (Math.abs(e.clientX - x) < 8 || Math.abs(e.clientX - x) < Math.abs(e.clientY - y)) return; on = true; x = e.clientX; t = e.timeStamp; return; }
+      const dx = e.clientX - x, dt = Math.max(1, e.timeStamp - t); x = e.clientX; t = e.timeStamp; v = v * 0.5 + dx / dt * 0.5; move(dx);
+    });
+    const end = e => {
+      if (e.pointerId !== id) return; id = null;
+      if (!on || e.type === 'pointercancel' || e.timeStamp - t > 90) return;
+      let last = performance.now();
+      const glide = now => { const dt = Math.min(40, now - last); last = now; const ok = move(v * dt); v *= Math.exp(-dt / 320); if (ok && Math.abs(v) > 0.03) raf = requestAnimationFrame(glide); };
+      raf = requestAnimationFrame(glide);
+    };
+    box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
   }
   sizeStrips(); if (document.fonts) document.fonts.ready.then(() => { sizeStrips(); scenes(); });
   route(); scenes();
