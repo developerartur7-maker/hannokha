@@ -21,6 +21,7 @@
   --ease:cubic-bezier(.22,1,.36,1);
   --pad:max(clamp(20px,3.4vw,48px),env(safe-area-inset-left));   /* a phone held sideways: text stays clear of the notch */
   --navh:64px;
+  --side:max(var(--pad),calc((var(--vw,100vw) - 1440px) / 2 + var(--pad)));   /* where the grid starts: the rows that run to the edge of the screen begin there too */
   --r-xl:40px; --r-lg:32px; --r:24px;
   --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
@@ -153,12 +154,10 @@ ul{list-style:none}
 .mq-track i svg{width:100%;height:100%}
 .mq-row.alt .mq-track i{color:var(--tone-light)}
 
-/* ---------- 2. requests (variant A, «stage»): one big picture at a time, the scroll wipes to the next ---------- */
-.req-sec{position:relative;height:calc(100vh + 7 * 44vh);margin-bottom:clamp(56px,7vw,120px)}
-.req-pin{position:sticky;top:0;height:100vh;display:flex;padding:calc(var(--navh) + 40px) 0 24px}
-.req-pin > .wrap{display:flex;flex-direction:column;min-height:0}
+/* ---------- 2. requests (variant A, «stage»): one big picture at a time, moved by hand ---------- */
+.req-sec{position:relative;padding:clamp(84px,8vw,120px) 0 clamp(96px,10vw,150px)}
 .req-h{margin-bottom:clamp(28px,3vw,44px)}
-.stg{position:relative;flex:1;min-height:0;border-radius:var(--r-xl);clip-path:inset(0 round var(--r-xl));overflow:hidden;background:var(--c1);color:var(--c4);isolation:isolate}
+.stg{position:relative;height:clamp(480px,calc(100vh - 236px),720px);touch-action:pan-y;-webkit-user-select:none;user-select:none;border-radius:var(--r-xl);clip-path:inset(0 round var(--r-xl));overflow:hidden;background:var(--c1);color:var(--c4);isolation:isolate}
 .stg-imgs{position:absolute;inset:0;z-index:1}
 .stg-img{position:absolute;inset:0}
 .stg-img img{transform-origin:50% 60%;will-change:transform}
@@ -180,6 +179,12 @@ ul{list-style:none}
 @media (hover:hover){.stg-ix:hover{color:rgba(255,244,236,.85)}}
 .stg-ix.on{color:var(--c4)}
 .stg-m{display:none}
+.stg-step{position:absolute;z-index:3;right:clamp(26px,3vw,44px);bottom:clamp(26px,3vw,44px);display:flex;gap:8px}
+.stg-step .arrow,.dark .strip-bar .arrow{border-color:rgba(255,244,236,.3);color:var(--c4)}
+.stg-step .arrow{background:rgba(255,244,236,.08);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+@media (hover:hover){.stg-step .arrow:hover,.dark .strip-bar .arrow:hover{background:var(--c4);border-color:var(--c4);color:var(--c0)}}
+@media (hover:hover) and (pointer:fine){.stg{cursor:grab}}
+.stg.drag,.stg.drag *{cursor:grabbing!important}
 /* the one big moment: a WebGL layer replaces the photo stack once every texture is ready */
 .stg-gl{position:absolute;inset:0;z-index:1;width:100%;height:100%;display:block;opacity:0;transition:opacity .8s var(--ease)}
 .stg.gl-on .stg-gl{opacity:1}
@@ -246,16 +251,31 @@ ul{list-style:none}
 .tl-logo{display:block;width:96px;height:96px;border-radius:50%;box-shadow:0 14px 30px -18px rgba(27,5,7,.45)}
 @media (max-width:1240px){.tl-row.has-logo{grid-template-columns:96px minmax(0,1fr);row-gap:12px} .has-logo .tl-logo{grid-row:1 / span 2} .has-logo .pill{grid-column:2;justify-self:start}}
 
-/* ---------- pinned horizontal strips (certificates, reviews) ---------- */
+/* ---------- rows moved by hand (certificates, tests, reviews, why): the browser scrolls them sideways, the page scroll never does ---------- */
 .hs{position:relative;padding:clamp(96px,10vw,150px) 0}
-.hs-pin{position:sticky;top:0;display:flex;flex-direction:column;overflow:hidden}
-.hs-viewport{overflow:hidden}
-.hs-track{display:flex;gap:22px;padding:8px var(--pad) 28px;will-change:transform;width:max-content}
-/* certificates and reviews: room for the hover lift and the full card shadow. The pin no longer clips (the viewport still clips sideways),
-   and the negative margins keep the layout exactly as before. The why strip has its own spacing and is left out on purpose. */
-.hs:not(.why) .hs-pin{overflow:visible}
+.hs-viewport{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;scroll-padding-inline:var(--side)}
+.hs-viewport::-webkit-scrollbar{display:none}
+.hs-viewport.rest:not(.hand){scroll-snap-type:x mandatory}   /* «rest»: the cards have arrived; «hand»: the arrows or the mouse move the row */
+.hs-track{position:relative;display:flex;gap:22px;width:max-content}
+.hs-track > *{scroll-snap-align:start}
+@media (hover:hover) and (pointer:fine){.hs-viewport{-webkit-user-select:none;user-select:none}}
+.hs-viewport img{-webkit-user-drag:none}
+.hs-viewport.drag,.hs-viewport.drag *{cursor:grabbing!important}
+/* the cards come in from the side one after another: they show which way the row goes */
+.motion .hs-viewport:not(.in) .hs-track > *{opacity:0}
+.motion .hs-viewport.in .hs-track > :not(.snp){animation:rowIn 1s var(--ease) backwards;animation-delay:calc(var(--n,0) * 80ms)}
+@keyframes rowIn{from{opacity:0;transform:translate3d(110px,0,0)}}
+/* under a row: the arrows and a thin line with the share already seen */
+.strip-bar{position:relative;z-index:2;display:flex;align-items:center;gap:8px;padding:0 var(--side)}
+.strip-bar[hidden]{display:none}
+.arrow[disabled]{opacity:.35;pointer-events:none}
+.strip-rail{flex:1;height:2px;margin-left:16px;border-radius:2px;background:rgba(86,16,25,.12);overflow:hidden}
+.strip-rail i{display:block;height:100%;border-radius:2px;background:var(--c1);transform:scaleX(0);transform-origin:0 50%}
+.dark .strip-rail{background:rgba(255,244,236,.18)} .dark .strip-rail i{background:var(--c4)}
+/* certificates and reviews: room for the hover lift and the full card shadow; the negative margins take it back from the layout */
 .hs:not(.why) .hs-viewport{margin:-10px 0 -68px}
-.hs:not(.why) .hs-track{padding:18px var(--pad) 96px}
+.hs:not(.why) .hs-track{padding:18px var(--side) 96px}
+.hs:not(.why) .strip-bar{margin-top:6px}
 .reviews{background:var(--paper-2)}
 /* certificates: each scan on a warm white card with a wide margin, all at one height, each as wide as its own proportions */
 .certs{--ch:clamp(270px,40vh,390px);--cp:clamp(12px,1.1vw,16px)}
@@ -268,11 +288,13 @@ ul{list-style:none}
 .cert-cap span{font-size:13px;line-height:1.45;color:var(--muted)}
 /* closing note at the end of the strip: the same white card, text instead of a scan */
 
-/* ---------- 4. tests: cards that slide up and stack ---------- */
-.stack{position:relative}
-.scard{position:sticky;top:calc(var(--navh) + 36px + var(--i) * 22px);margin-bottom:9vh;transform-origin:50% 0;will-change:transform}
-.scard:last-child{margin-bottom:0}
-.scard-in{position:relative;min-height:min(560px,calc(100vh - var(--navh) - 120px));border-radius:48px;overflow:hidden;clip-path:inset(0 round 48px);isolation:isolate;color:var(--c4);background:var(--c1);
+/* ---------- 5. tests: a row moved by hand; every card sticks to the grid, so the next one slides over it ---------- */
+.test-track{--tw:calc(var(--vw,100vw) - 2 * var(--side));padding:0 var(--side)}
+.snp{position:absolute;top:0;left:calc(var(--side) + var(--i) * (var(--tw) + 22px));width:1px;height:1px;pointer-events:none}   /* where the row stops: a sticky card cannot be that mark itself */
+#tests .strip-bar{margin-top:22px}
+.scard{position:sticky;left:var(--side);flex:none;width:var(--tw);will-change:transform}
+.hs-track > .scard{scroll-snap-align:none}
+.scard-in{position:relative;height:100%;min-height:min(560px,calc(100vh - var(--navh) - 120px));border-radius:48px;overflow:hidden;clip-path:inset(0 round 48px);isolation:isolate;color:var(--c4);background:var(--c1);
   display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;padding:clamp(28px,3.4vw,52px);transition:filter .3s}
 .scard .silk{z-index:-3}
 .scard-photo{position:absolute;inset:0;z-index:-3}
@@ -302,7 +324,7 @@ ul{list-style:none}
 .qgo{position:absolute;inset:0;width:100%;height:44px;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .45s var(--ease),transform .55s var(--ease),visibility .45s}
 .qprev.picked em{opacity:0}
 .qprev.picked .qgo{opacity:1;visibility:visible;transform:none}
-.freebie{width:fit-content;max-width:100%;margin:22px auto 0;display:grid;grid-template-columns:auto minmax(0,460px);align-items:center;gap:clamp(28px,3.4vw,52px);padding:30px 44px 30px 34px;border-radius:40px;background:linear-gradient(135deg,#F7E9E2,#EFD9D0);overflow:hidden;position:relative}
+.freebie{width:fit-content;max-width:100%;margin:clamp(40px,4vw,56px) auto 0;display:grid;grid-template-columns:auto minmax(0,460px);align-items:center;gap:clamp(28px,3.4vw,52px);padding:30px 44px 30px 34px;border-radius:40px;background:linear-gradient(135deg,#F7E9E2,#EFD9D0);overflow:hidden;position:relative}
 .freebie::after{content:"";position:absolute;right:-10%;top:-40%;width:55%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.65),transparent);pointer-events:none}
 .guide{position:relative;width:156px;height:196px;flex:none}
 .guide span{position:absolute;inset:0;border-radius:18px;box-shadow:0 30px 50px -30px rgba(86,16,25,.55)}
@@ -318,7 +340,7 @@ ul{list-style:none}
 .freebie-txt .pill{background:rgba(255,255,255,.7)}
 .tests-all{justify-self:end;padding-bottom:10px}
 
-/* ---------- 5. CTA band: the same living silk as the hero ---------- */
+/* ---------- 4. CTA band: the same living silk as the hero ---------- */
 .band-wrap{width:100%;max-width:1440px;margin:0 auto;padding:0 var(--pad)}
 .band{position:relative;overflow:hidden;clip-path:inset(0 round 48px);isolation:isolate;border-radius:48px;padding:clamp(110px,12vw,170px) 0;color:var(--c4);background:var(--c1);text-align:center}
 .band .silk{z-index:-3}
@@ -421,21 +443,25 @@ ul{list-style:none}
 .qa.open .qa-a{height:auto}
 .qa-a p{font-size:15.5px;line-height:1.7;color:var(--ink-2);padding:0 80px 26px 84px;max-width:720px}
 
-/* ---------- 9. why: pinned strip like the Dizev «Work process» block; cards go from the darkest to the lightest tone ---------- */
+/* ---------- 9. why: the heading on the left stands still, the row of cards beside it is moved by hand; cards go from the darkest to the lightest tone ---------- */
 .why{position:relative;isolation:isolate;color:var(--c4);background:var(--c1)}
 .why-bg{position:absolute;inset:0;z-index:0;pointer-events:none}
 .why-bg-in{position:sticky;top:0;height:100vh;overflow:hidden}
 .why-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(27,5,7,.42),rgba(27,5,7,.2) 45%,rgba(27,5,7,.5));pointer-events:none}
 .why-bg-in::after{content:"";position:absolute;inset:0;opacity:.14;mix-blend-mode:overlay;background-image:var(--grain)}
-.why .hs-pin{z-index:1}
-.why-track{align-items:stretch;gap:clamp(16px,1.6vw,24px);padding:0 var(--pad)}
-.why-intro{flex:none;width:calc(62vw - var(--pad));display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:22px;padding-bottom:4px}
+.why .hs-pin{position:sticky;top:0;z-index:1}
+.why-grid{--gapl:28px;display:grid;grid-template-columns:calc(var(--side) + min(480px,37vw) + clamp(8px,3vw,48px)) minmax(0,1fr);align-items:end}
+.why-row{min-width:0}
+.why-row .hs-viewport{scroll-padding-left:var(--gapl);-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--gapl));mask-image:linear-gradient(90deg,transparent,#000 var(--gapl))}   /* cards leave under a soft edge next to the heading */
+.why-track{align-items:stretch;gap:clamp(16px,1.6vw,24px);padding:0 var(--side) 0 var(--gapl)}
+.why-row .strip-bar{margin-top:28px;padding:0 var(--side) 0 var(--gapl)}
+.why-intro{display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:22px;padding:0 0 76px var(--side)}   /* its last line stands level with the bottom of the cards */
 .why-intro > *{max-width:480px}
 .why-intro .lead{max-width:34ch}
 .why-cta{display:grid;gap:12px;justify-items:start;margin-top:10px}
 .why-cta span{font-size:13px;color:rgba(255,244,236,.6)}
 /* smaller cards: icon ring and a small index on top, the title with its description under it at the bottom */
-.wcard{flex:none;position:relative;width:clamp(340px,28vw,430px);min-height:clamp(420px,56vh,500px);display:flex;flex-direction:column;justify-content:space-between;gap:48px;
+.wcard{flex:none;position:relative;width:clamp(320px,25vw,390px);min-height:clamp(420px,56vh,500px);display:flex;flex-direction:column;justify-content:space-between;gap:48px;
   padding:clamp(28px,2.4vw,36px);border-radius:var(--r-lg);border:1px solid rgba(255,244,236,.1);box-shadow:0 50px 100px -50px rgba(0,0,0,.75);color:var(--c4);overflow:hidden;isolation:isolate}
 .wcard::before{content:"";position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity .5s var(--ease);background:radial-gradient(340px circle at var(--mx,50%) var(--my,50%),rgba(255,244,236,.14),transparent 70%)}
 @media (hover:hover){.wcard:hover::before{opacity:1}}
@@ -956,11 +982,6 @@ html.lock{overscroll-behavior:none}
 .m-menu .band-actions{justify-content:flex-start}
 
 /* ---------- responsive ---------- */
-/* shorter laptop screens: the pinned requests list must fit all 8 rows */
-@media (min-width:861px) and (max-height:880px){
-  .req-pin{padding-top:calc(var(--navh) + 30px)}
-  .req-h{margin-bottom:24px}
-}
 @media (max-width:1180px){
   .nav-links{display:none}
   .burger{display:flex}
@@ -988,16 +1009,15 @@ html.lock{overscroll-behavior:none}
   .sec-head,.why-head{grid-template-columns:minmax(0,1fr);gap:18px}
   .rev-add{justify-self:start;padding-bottom:0}
   .edu-grid,.faq-grid,.book{grid-template-columns:minmax(0,1fr)}
-  .swipe .req-sec{height:auto}
-  .swipe .req-pin{position:relative;height:auto;display:block}
-  .swipe .hs-pin{position:relative;top:auto}
-  .swipe .hs{height:auto}
-  .swipe .hs-viewport{overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;scroll-padding-inline:var(--pad)}
-  .swipe .hs-track{transform:none!important}
   .why-track{gap:12px;padding-bottom:6px}
-  .swipe .why-intro{width:auto;padding:0 var(--pad) 32px}   /* app.js lifts it out of the strip there */
+  .strip-bar .arrow,.stg-step .arrow{width:44px;height:44px}
+  .why .hs-pin{position:relative}
+  .why-grid{--gapl:var(--pad);display:block}
+  .why-intro{padding:0 var(--pad) 32px}
+  .why-row .hs-viewport{-webkit-mask-image:none;mask-image:none}
+  .why-row .strip-bar{margin-top:16px}
   .why-intro .h2{max-width:none}
-  .wcard{width:78vw;max-width:340px;min-height:380px;gap:28px;scroll-snap-align:start}
+  .wcard{width:78vw;max-width:340px;min-height:380px;gap:28px}
   .band,.scard-in{clip-path:inset(0 round 32px);border-radius:32px}
   .edu-photo,.faq-card{position:relative;top:0;aspect-ratio:4/4.2}
   .faq-card{display:none}
@@ -1008,13 +1028,15 @@ html.lock{overscroll-behavior:none}
   .has-logo .tl-logo{width:64px;height:64px}
   .tl-row .pill{justify-self:start;margin-top:6px}
   .certs{--ch:clamp(210px,58vw,260px)}
-  .cert{scroll-snap-align:start}
-  .swipe .scard{position:relative;top:0;margin-bottom:14px;transform:none!important}
+  .hs-track{gap:12px}
+  .test-track{--tw:calc(var(--vw,100vw) - 2 * var(--side))}
+  .snp{left:calc(var(--side) + var(--i) * (var(--tw) + 12px))}
+  #tests .strip-bar{margin-top:14px}
   .scard-in{grid-template-columns:minmax(0,1fr);min-height:0}
   .scard-r{display:none}
   .scard-n{margin-top:18px}
   .tests-all{justify-self:start;padding-bottom:0}
-  .rev{scroll-snap-align:start;width:78vw}
+  .rev{width:78vw}
   .price-grid{grid-template-columns:minmax(0,1fr)}
   .price{transform:none!important}
   .place{height:520px}
@@ -1065,7 +1087,6 @@ html.lock{overscroll-behavior:none}
 
 /* the fallback for the stage: a swipeable row of picture cards */
 @media (max-width:860px){
-  .swipe .req-pin{padding:64px 0 56px}
   .swipe .stg{display:none}
   .swipe .stg-m{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 var(--pad);scrollbar-width:none;margin:0 calc(-1 * var(--pad));padding:0 var(--pad)}
   .stg-m::-webkit-scrollbar{display:none}
@@ -1127,7 +1148,8 @@ html.lock{overscroll-behavior:none}
   .hs{padding:72px 0}
   .marquee{padding-top:52px}
   .sec-head{margin-bottom:32px}
-  .certs{padding-bottom:0}
+  .certs{padding-bottom:56px}
+  .req-sec{padding:80px 0 72px}
   .hs:not(.why) .hs-track{padding-bottom:84px}
   .stat:nth-child(odd) span{padding-right:10px}
   /* timeline: tighter rows; the title of the current row stays level with its year */
@@ -1493,21 +1515,19 @@ html.lock{overscroll-behavior:none}
 }
 
 /* =====================================================================
-   Phones: the same scroll-driven blocks as on the computer.
-   Pinned parts are measured in svh (the screen with the browser bars open), so nothing jumps when the bars slide away.
+   Phones: the same blocks as on the computer. Heights are measured in svh (the screen with the browser bars open), so nothing jumps when the bars slide away.
    .swipe on <html> (reduced motion, a phone held sideways) keeps the plain rows
    ===================================================================== */
 @media (max-width:860px){
   .h2{font-size:clamp(31px,10.1vw,46px)}   /* the short titles keep to one line on every phone */
   .sec-head{gap:clamp(12px,2.4vh,18px);gap:clamp(12px,2.4svh,18px);margin-bottom:clamp(18px,4.4vh,32px);margin-bottom:clamp(18px,4.4svh,32px)}
-  /* requests: one picture fills the screen, the scroll melts it into the next one */
-  html:not(.swipe) .req-sec{height:calc(100vh + 7 * 36vh);height:calc(100svh + 7 * 36svh);margin-bottom:0}
-  html:not(.swipe) .req-pin{height:100vh;height:100svh;padding:calc(var(--navh) + 24px) 0 calc(74px + env(safe-area-inset-bottom))}   /* the chat icon has its own place under the card */
+  /* requests: one picture at a time; the arrows, the line and the number stand in one row at the top of the card */
   .req-h{margin-bottom:18px}
-  .stg{touch-action:pan-y;-webkit-user-select:none;user-select:none}
+  .stg{height:clamp(390px,calc(100vh - 230px),560px);height:clamp(390px,calc(100svh - 230px),560px)}
   .stg-shade{background:linear-gradient(to top,rgba(27,5,7,.88) 0%,rgba(27,5,7,.5) 40%,rgba(27,5,7,0) 72%),linear-gradient(to bottom,rgba(27,5,7,.46),rgba(27,5,7,0) 20%)}
-  .stg-count{top:22px;left:22px}
-  .stg-index{top:27px;right:22px;left:92px;transform:none;display:block;height:2px;padding:0}
+  .stg-step{top:16px;right:auto;bottom:auto;left:16px}
+  .stg-count{top:32px;left:auto;right:22px}
+  .stg-index{top:37px;right:88px;left:130px;transform:none;display:block;height:2px;padding:0}
   .stg-ix{display:none}
   .stg-rail{inset:0;width:auto}
   .stg-rail i{width:var(--p,0);height:100%}
@@ -1524,8 +1544,6 @@ html.lock{overscroll-behavior:none}
   .tl{z-index:1;margin:0 calc(-1 * var(--pad));padding:34px var(--pad) 0 calc(var(--pad) + 38px);border-radius:var(--r-xl) var(--r-xl) 0 0;background:var(--paper-2)}
   html:not(.swipe) .tl{box-shadow:0 -26px 50px -34px rgba(27,5,7,.45)}
   .tl-line{left:calc(var(--pad) + 9px)}
-  /* strips: they move with the scroll and follow a sideways finger */
-  html:not(.swipe) .hs-viewport{touch-action:pan-y}
   .cert,.rev,.stg,.wcard{-webkit-touch-callout:none}
   .certs{--ch:clamp(190px,34vh,270px);--ch:clamp(190px,34svh,270px)}
   .rev{height:clamp(320px,calc(100vh - 326px),400px);height:clamp(320px,calc(100svh - 326px),400px);padding:26px 24px}
@@ -1533,17 +1551,14 @@ html.lock{overscroll-behavior:none}
   .rev blockquote{flex:none;-webkit-line-clamp:4;font-size:20px;margin:10px 0 14px}   /* whole lines only: the text never shrinks to fit */
   .rev-add,.rev-add .btn{width:100%}
   .wcard{min-height:0;height:clamp(340px,calc(100vh - 200px),450px);height:clamp(340px,calc(100svh - 200px),450px)}
-  html:not(.swipe) .why-intro{width:calc(100vw - var(--pad) - 44px);padding:0;gap:18px}
-  /* tests: cards slide over one another; all of one height, so a covered card never peeks out */
+  .why-intro{gap:18px}
   .tests-all{width:100%}
   .tests-all .btn{width:100%}
-  html:not(.swipe) .scard{top:calc(var(--navh) + 22px + var(--i) * 12px);margin-bottom:12vh}
-  html:not(.swipe) .scard:last-child{margin-bottom:0}
   .scard-in{grid-template-rows:minmax(0,1fr);min-height:clamp(352px,calc(100vh - 196px),480px);min-height:clamp(352px,calc(100svh - 196px),480px);background:var(--c1)}
   .scard-n{font-size:clamp(44px,10vh,72px);font-size:clamp(44px,10svh,72px);margin:18px 0 6px}
   .scard p{margin-bottom:22px}
   /* the guide: a small cover, the title once, the button */
-  .freebie{width:auto;grid-template-columns:auto minmax(0,1fr);gap:12px 20px;padding:20px;margin-top:14px;border-radius:32px}
+  .freebie{width:auto;grid-template-columns:auto minmax(0,1fr);gap:12px 20px;padding:20px;margin-top:32px;border-radius:32px}
   .guide{grid-row:1 / span 2;width:74px;height:94px;margin-left:8px}
   .guide span{border-radius:12px}
   .guide .g3{transform:rotate(-9deg) translate(-7px,4px)}
@@ -1588,7 +1603,8 @@ html.lock{overscroll-behavior:none}
 @media (hover:none){
   .btn,.msgr,.rev,.cert-doc,.tcard,.fmt-card > span,.fab-btn,.freebie{-webkit-tap-highlight-color:transparent}
   .btn:active,.msgr:active,.fab-btn:active{transform:scale(.97);transition-duration:.12s}
-  .rev:active,.cert:active .cert-doc,.tcard:active{transform:scale(.985);transition-duration:.18s}
+  .cert:active .cert-doc,.tcard:active{transform:scale(.985);transition-duration:.18s}
+  .rev:active{filter:brightness(.97)}   /* no scaling here: the row stops at the edge of this card */
 }
 
 @media (max-width:380px){   /* two buttons in one row, so the title keeps clear of the face */
@@ -1697,16 +1713,17 @@ html.lock{overscroll-behavior:none}
       <div class="mq-row alt" data-dir="1"><div class="mq-track"></div></div>
     </div>
 
-    <!-- 2. Requests (variant A, stage): one big picture at a time, the scroll wipes to the next -->
+    <!-- 2. Requests (stage): one big picture at a time, moved by hand (drag, arrows, list) -->
     <section class="req-sec" id="requests">
       <div class="req-pin">
         <div class="wrap">
           <h2 class="h2 req-h" data-split>З чим можна <span class="tone">звернутися</span></h2>
-          <div class="stg" id="stg">
+          <div class="stg" id="stg" role="group" aria-label="Запити">
             <div class="stg-imgs" id="stgImgs" aria-hidden="true"></div>
             <canvas class="stg-gl" aria-hidden="true"></canvas>
             <span class="stg-shade" aria-hidden="true"></span>
-            <span class="stg-count" id="stgCount">01 / 08</span>
+            <span class="stg-count" id="stgCount" aria-live="polite">01 / 08</span>
+            <div class="stg-step"><button class="arrow" type="button" data-dir="-1" aria-label="Попередній запит"><svg class="ico"><use href="#i-left"/></svg></button><button class="arrow" type="button" data-dir="1" aria-label="Наступний запит"><svg class="ico"><use href="#i-right"/></svg></button></div>
             <div class="stg-body">
               <div class="stg-titles" id="stgTitles"></div>
               <div class="stg-foot"><div class="stg-lines" id="stgLines"></div><button class="btn btn-light" type="button" id="stgMore">Детальніше</button></div>
@@ -1736,7 +1753,7 @@ html.lock{overscroll-behavior:none}
       </div>
     </section>
 
-    <!-- 3b. Certificates: pinned, the strip slides sideways -->
+    <!-- 3b. Certificates: a row moved by hand -->
     <section class="hs certs" id="certs">
       <div class="hs-pin">
         <div class="wrap">
@@ -1744,32 +1761,11 @@ html.lock{overscroll-behavior:none}
             <h2 class="h2" data-split>Дипломи <span class="tone">та сертифікати</span></h2>
           </div>
         </div>
-        <div class="hs-viewport"><div class="hs-track cert-track" id="certTrack"></div></div>
+        <div class="hs-viewport" data-what="Дипломи"><div class="hs-track cert-track" id="certTrack"></div></div>
       </div>
     </section>
 
-    <!-- 4. Tests -->
-    <section class="sec" id="tests">
-      <div class="wrap">
-        <div class="sec-head">
-          <h2 class="h2" data-split>Скринінгові <span class="tone">тести</span></h2>
-          <div class="tests-all reveal"><a class="btn btn-line" href="#/tests">Усі тести</a></div>
-        </div>
-        <div class="stack" id="testStack"></div>
-        <!-- shown only once the guide exists -->
-        <div class="freebie reveal">
-          <div class="guide" aria-hidden="true"><span class="g3"></span><span class="g2"></span><span class="g1"><i>Гайд</i><b>Як підготуватися до першої консультації</b></span></div>
-          <div class="freebie-txt">
-            <span class="pill">Безкоштовно · PDF</span>
-            <h3 class="h3">Як підготуватися до першої консультації</h3>
-            <p>Короткий гайд від Катерини: що взяти з собою, які питання поставити і як описати свій стан.</p>
-            <a class="btn btn-wine" href="#" data-soon>Завантажити гайд</a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. CTA band -->
+    <!-- 4. CTA band: right after the diplomas, before the tests (Katerina asked for it to come earlier) -->
     <div class="band-wrap" data-nav="dark">
       <section class="band dark" id="cta">
         <canvas class="silk" data-focus="0.05" aria-hidden="true"></canvas>
@@ -1788,7 +1784,30 @@ html.lock{overscroll-behavior:none}
       </section>
     </div>
 
-    <!-- 6. Reviews: pinned, cards slide sideways -->
+    <!-- 5. Tests: a row moved by hand, each card slides over the one before it -->
+    <section class="sec" id="tests">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2 class="h2" data-split>Скринінгові <span class="tone">тести</span></h2>
+          <div class="tests-all reveal"><a class="btn btn-line" href="#/tests">Усі тести</a></div>
+        </div>
+      </div>
+      <div class="hs-viewport" data-what="Тести"><div class="hs-track test-track" id="testStack"></div></div>
+      <div class="wrap">
+        <!-- shown only once the guide exists -->
+        <div class="freebie reveal">
+          <div class="guide" aria-hidden="true"><span class="g3"></span><span class="g2"></span><span class="g1"><i>Гайд</i><b>Як підготуватися до першої консультації</b></span></div>
+          <div class="freebie-txt">
+            <span class="pill">Безкоштовно · PDF</span>
+            <h3 class="h3">Як підготуватися до першої консультації</h3>
+            <p>Короткий гайд від Катерини: що взяти з собою, які питання поставити і як описати свій стан.</p>
+            <a class="btn btn-wine" href="#" data-soon>Завантажити гайд</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Reviews: a row moved by hand -->
     <section class="hs reviews" id="reviews">
       <div class="hs-pin">
         <div class="wrap">
@@ -1797,7 +1816,7 @@ html.lock{overscroll-behavior:none}
             <div class="rev-add reveal"><button class="btn btn-line" type="button" data-open="mFb">Залишити відгук</button></div>
           </div>
         </div>
-        <div class="hs-viewport"><div class="hs-track rev-track" id="revTrack"></div></div>
+        <div class="hs-viewport" data-what="Відгуки"><div class="hs-track rev-track" id="revTrack"></div></div>
       </div>
     </section>
 
@@ -1842,18 +1861,17 @@ html.lock{overscroll-behavior:none}
       </div>
     </section>
 
-    <!-- 9. Why: pinned; the heading and tall cards slide right to left while you scroll (the Dizev «Work process» idea) -->
+    <!-- 9. Why: the heading stands still, the cards beside it are moved by hand -->
     <section class="hs why dark" id="why" data-nav="dark">
       <div class="why-bg" aria-hidden="true"><div class="why-bg-in"><canvas class="silk" data-focus="0.12"></canvas><span class="why-shade"></span><span class="why-dim"></span></div></div>
       <div class="hs-pin">
-        <div class="hs-viewport">
-          <div class="hs-track why-track" id="whyTrack">
+        <div class="why-grid">
             <div class="why-intro">
               <h2 class="h2" data-split>Чому пацієнти <span class="tone">обирають мене</span></h2>
               <p class="lead">Кілька принципів, на яких тримається моя робота з кожним пацієнтом.</p>
               <div class="why-cta"><button class="btn btn-light" type="button" data-book data-magnet>Записатися на консультацію</button><span>Підтвердження протягом дня</span></div>
             </div>
-          </div>
+            <div class="why-row"><div class="hs-viewport" data-what="Принципи роботи"><div class="hs-track why-track" id="whyTrack"></div></div></div>
         </div>
       </div>
     </section>
@@ -2366,9 +2384,8 @@ html.lock{overscroll-behavior:none}
   // Pre-hidden reveal states only when animation frames will actually run.
   const motion = !reduce;   // a page opened in a background tab still gets the full interactions
   if (motion) root.classList.add('motion');
-  // phones get the same pinned, scroll-driven blocks as the computer. «swipe» is the plain version with rows to swipe: reduced motion and phones held sideways
+  // phones get the same scroll effects as the computer. «swipe» is the plain version without them: reduced motion and phones held sideways
   const setMode = () => { const sw = small() && (!motion || screenH() < 500); root.classList.toggle('swipe', sw); return sw; };
-  const tight = () => small() && screenH() < 620;   // small phones: a pinned strip needs the whole height
   const pinned = () => small() && !root.classList.contains('swipe');
   setMode();
   const us = (id, w = 900) => `https://images.unsplash.com/photo-${id}?w=${w}&q=72&auto=format&fit=crop`;
@@ -2548,7 +2565,8 @@ html.lock{overscroll-behavior:none}
     </button>`).join('');
 
   const minutes = n => `${n} ${n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'хвилини' : n % 10 === 1 && n % 100 !== 11 ? 'хвилина' : 'хвилин'}`;
-  $('#testStack').innerHTML = TESTS.map((t, i) => `
+  // the home page offers three tests at most, however many there are: the rest live on the page «Усі тести»
+  $('#testStack').innerHTML = TESTS.slice(0, 3).map((t, i) => `
     <article class="scard" style="--i:${i}">
       <div class="scard-in">
         <div class="scard-photo duo" aria-hidden="true"><img src="${us(t.img, small() ? 1000 : 1600)}" alt="" loading="lazy" crossorigin="anonymous"></div>
@@ -2569,7 +2587,7 @@ html.lock{overscroll-behavior:none}
           </div>
         </div>
       </div>
-    </article>`).join('');
+    </article><i class="snp" style="--i:${i}" aria-hidden="true"></i>`).join('');
 
   $('#revTrack').innerHTML = REVIEWS.map((r, i) => `
     <button class="rev ${r.style}" type="button" data-rev="${i}" aria-label="Читати відгук повністю">
@@ -2652,7 +2670,7 @@ html.lock{overscroll-behavior:none}
   }
   $$('[data-split]').forEach(split);
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
-  $$('[data-split]:not(.hero-title), .reveal, .clip, .tl-row').forEach(el => io.observe(el));
+  $$('[data-split]:not(.hero-title), .reveal, .clip, .tl-row, .hs-viewport').forEach(el => io.observe(el));
 
   /* ---------- stats: digits shuffle, then settle on the placeholder ---------- */
   function settle(el){
@@ -3008,54 +3026,113 @@ void main(){
     scrollToY($$('section', vlBody)[+b.dataset.i].getBoundingClientRect().top + scrollY - nav.offsetHeight - 40);
   });
 
-  /* ---------- requests (stage): the scroll wipes from one picture to the next, the title rolls over ---------- */
-  const stgImgs = $$('#stgImgs .stg-img'), stgTs = $$('#stgTitles .stg-t'), stgLs = $$('#stgLines .stg-line'), stgIx = $$('.stg-ix');
-  let reqI = 0, stgA = -1, stgTH = 0;
+  /* ---------- requests (stage): one picture melts into the next by hand (a finger or the mouse, the arrows, the list), never by the page scroll ---------- */
+  const stgImgs = $$('#stgImgs .stg-img'), stgTs = $$('#stgTitles .stg-t'), stgLs = $$('#stgLines .stg-line'), stgIx = $$('.stg-ix'), stgSteps = $$('.stg-step .arrow');
+  let reqI = 0, stgA = -1, stgTH = 0, stgMixed = [0, 0, 0];
   const smooth01 = t => t * t * (3 - 2 * t);
-  function stageAt(rp){
-    const N = REQS.length, q = rp * (N - 1), k = Math.min(N - 1, Math.floor(q));
-    // each step holds the picture, then wipes in the middle half of the way to the next one
-    const e = k >= N - 1 ? 0 : smooth01(clamp(small() ? (q - k - 0.22) / 0.56 : (q - k - 0.08) / 0.84));   // phones hold every picture longer: the thumb stops anywhere
+  // the state between picture lo (e = 0) and picture hi (e = 1); they need not be neighbours
+  function stageMix(lo, hi, e){
+    stgMixed = [lo, hi, e];
+    const N = REQS.length;
     if (!stgTH) stgTH = $('#stgTitles').offsetHeight;
     stgImgs.forEach((el, j) => {
-      const cut = j <= k ? 0 : j === k + 1 ? (1 - e) * 100 : 100;
+      const cut = j === lo ? 0 : j === hi ? (1 - e) * 100 : 100;
       el.style.webkitClipPath = el.style.clipPath = `inset(${cut.toFixed(2)}% 0 0 0)`;
-      const sc = j === k ? 1 + e * 0.06 : j === k + 1 ? 1.14 - e * 0.14 : 1;
+      const sc = j === lo ? 1 + e * 0.06 : j === hi ? 1.14 - e * 0.14 : 1;
       el.firstElementChild.style.transform = `scale(${sc.toFixed(4)})`;
     });
     stgTs.forEach((el, j) => {
-      const on = j === k || j === k + 1;
+      const on = j === lo || j === hi;
       el.style.visibility = on ? 'visible' : 'hidden';
       if (!on) return;
       const chs = el._ch || (el._ch = $$('.ch', el)), n = chs.length;
       chs.forEach((c, i) => {
         const l = smooth01(clamp((e - (i / Math.max(1, n - 1)) * 0.35) / 0.65));   // letters leave and arrive one after another
-        const y = j === k ? -l : 1 - l;
+        const y = j === lo ? -l : 1 - l;
         c.style.transform = y === 0 ? '' : `translate3d(0,${(y * stgTH).toFixed(1)}px,0)`;
       });
     });
-    if (stgGL) stgGL.set(k, e);
+    if (stgGL) stgGL.set(lo, hi, e);
     stgLs.forEach((el, j) => {
-      const o = j === k ? clamp(1 - e * 2) : j === k + 1 ? clamp(e * 2 - 1) : 0;
+      const o = j === lo ? clamp(1 - e * 2) : j === hi ? clamp(e * 2 - 1) : 0;
       el.style.opacity = o.toFixed(3);
       el.style.visibility = o > 0 ? 'visible' : 'hidden';
     });
-    const a = e > 0.5 ? k + 1 : k;
+    const a = e > 0.5 ? hi : lo;
     if (a !== stgA){
       stgA = a;
       stgIx.forEach((b, j) => b.classList.toggle('on', j === a));
       $('#stgCount').textContent = `${pad2(a + 1)} / ${pad2(N)}`;
     }
-    $('#stgRail').style.setProperty('--p', (rp * 100).toFixed(2) + '%');   // follows the scroll only
+    $('#stgRail').style.setProperty('--p', ((lo + (hi - lo) * e + 1) / N * 100).toFixed(2) + '%');
   }
-  // the index (or a sideways swipe on a phone) jumps to an item by scrolling to its place in the section
+  let stgI = 0, stgGoal = 0, stgTw = null, stgT = 0;   // the picture at rest, the one asked for, the melt under way
+  const STG_MS = 820;
+  function stgAim(i){ stgGoal = clamp(i, 0, REQS.length - 1); stgSteps[0].disabled = stgGoal === 0; stgSteps[1].disabled = stgGoal === REQS.length - 1; }
+  function stgNext(){
+    if (stgGoal === stgI) return;
+    const fwd = stgGoal > stgI;
+    stgTw = { lo: Math.min(stgI, stgGoal), hi: Math.max(stgI, stgGoal), a: fwd ? 0 : 1, b: fwd ? 1 : 0, p: 0, ms: STG_MS, ease: smooth01 };
+  }
   function stgTo(i){
-    const sec = $('#requests'), rp = clamp(i, 0, REQS.length - 1) / (REQS.length - 1);
-    scrollToY(sec.getBoundingClientRect().top + scrollY + rp * (sec.offsetHeight - $('.req-pin').offsetHeight));
-    if (!motion) stageAt(rp);
+    stgAim(i);
+    if (!motion){ stgI = stgGoal; stageMix(stgI, stgI, 0); return; }
+    if (!stgTw) stgNext();
+  }
+  function stageTick(now){
+    const dt = clamp(now - stgT, 0, 250); stgT = now;   // real time: on a slow phone the melt has fewer frames, not a longer life
+    const w = stgTw; if (!w) return;
+    const end = w.b ? w.hi : w.lo;
+    w.p = Math.min(1, w.p + dt / (stgGoal === end ? w.ms : w.ms * 0.35));   // another step is already asked for: hurry
+    if (w.p < 1){ stageMix(w.lo, w.hi, w.a + (w.b - w.a) * w.ease(w.p)); return; }
+    stgI = end; stgTw = null; stageMix(stgI, stgI, 0); stgNext();
   }
   stgIx.forEach((b, i) => b.addEventListener('click', () => stgTo(i)));
-  swipe($('#stg'), d => { const i = stgA + d; if (i >= 0 && i < REQS.length) stgTo(i); }, pinned);
+  stgSteps.forEach(b => b.addEventListener('click', () => stgTo(stgGoal + +b.dataset.dir)));
+  // a drag that moved something must not end as a click on the button under it
+  const eatClick = el => { if (!el._eat) el.addEventListener('click', e => { if (performance.now() < el._eat){ e.preventDefault(); e.stopPropagation(); } }, true); el._eat = performance.now() + 350; };
+  {
+    const stg = $('#stg'), LAST = REQS.length - 1; let id = null, x0 = 0, y0 = 0, x = 0, t = 0, v = 0, on = false, from = 0, at = 0;
+    stg.addEventListener('pointerdown', e => { if (e.button || !e.isPrimary || e.target.closest('.arrow, .stg-ix')) return; id = e.pointerId; x0 = x = e.clientX; y0 = e.clientY; t = e.timeStamp; v = 0; on = false; });
+    stg.addEventListener('pointermove', e => {
+      if (e.pointerId !== id) return;
+      if (!on){
+        const dx = Math.abs(e.clientX - x0), dy = Math.abs(e.clientY - y0);
+        if (dx < 8 && dy < 8) return;
+        if (dx <= dy){ id = null; return; }   // up or down: that is the page
+        on = true; x0 += Math.sign(e.clientX - x0) * 8; stg.classList.add('drag');
+        try { stg.setPointerCapture(id); } catch (err) {}
+        if (stgTw && stgTw.hi === stgTw.lo + 1) from = stgMixed[0] + stgMixed[2]; else from = stgGoal;   // catch the melt where it is
+        stgTw = null; stgI = Math.round(from);
+      }
+      const dt = Math.max(1, e.timeStamp - t); v = v * 0.5 + (e.clientX - x) / dt * 0.5; x = e.clientX; t = e.timeStamp;
+      at = clamp(from - (e.clientX - x0) / (stg.offsetWidth * 0.8), 0, LAST);
+      const lo = Math.min(Math.floor(at), Math.max(0, LAST - 1));
+      stageMix(lo, lo + 1, at - lo);
+    });
+    const end = e => {
+      if (e.pointerId !== id) return; id = null;
+      if (!on) return; on = false; stg.classList.remove('drag'); eatClick(stg);
+      if (e.type === 'pointercancel' || e.timeStamp - t > 90) v = 0;
+      const lo = Math.min(Math.floor(at), Math.max(0, LAST - 1)), k = at - lo;
+      const go = Math.abs(v) > 0.25 ? -Math.sign(v) : Math.abs(at - from) > 0.13 ? Math.sign(at - from) : 0;   // a flick, or a pull of a few centimetres, is enough
+      const to = go > 0 ? (k > 0.001 ? lo + 1 : lo) : go < 0 ? lo : Math.round(at);
+      stgAim(to);
+      if (!motion){ stgI = to; stageMix(to, to, 0); return; }
+      const b = to > lo ? 1 : 0;
+      stgTw = { lo, hi: lo + 1, a: k, b, p: 0, ms: clamp(Math.abs(b - k) * STG_MS, 220, STG_MS), ease: q => 1 - Math.pow(1 - q, 3) };
+    };
+    stg.addEventListener('pointerup', end); stg.addEventListener('pointercancel', end);
+    // a sideways move on a trackpad: one gesture, one step
+    let sum = 0, used = false, wl = 0, ut = 0, last = 0;
+    stg.addEventListener('wheel', e => {
+      const d = Math.abs(e.deltaX); if (e.ctrlKey || d <= Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      if (e.timeStamp - wl > 160 || used && e.timeStamp - ut > 420 && d > last + 10){ sum = 0; used = false; }
+      wl = e.timeStamp; last = d; if (used) return;
+      sum += e.deltaX; if (Math.abs(sum) > 34){ used = true; ut = e.timeStamp; stgTo(stgGoal + Math.sign(sum)); }
+    }, { passive: false });
+  }
   $('#stgMore').addEventListener('click', () => openReq(Math.max(0, stgA)));
 
   /* ---------- the one big moment: the stage photos melt into each other on WebGL, the pointer leaves a ripple ----------
@@ -3118,8 +3195,7 @@ void main(){
     const U = {}; ['uA', 'uB', 'uRes', 'uSa', 'uSb', 'uM', 'uP', 'uT', 'uHov'].forEach(k => { U[k] = gl.getUniformLocation(prog, k); });
     gl.uniform1i(U.uA, 0); gl.uniform1i(U.uB, 1);
     const imgs = stgImgs.map(d => d.firstElementChild), tex = [], size = [];
-    let ready = false, failed = false, k = 0, e = 0, pos = -1, tgt = 0, dirty = true, hov = 0, hovT = 0, mx = .5, my = .5, tmx = .5, tmy = .5;
-    const sync = () => { const p = pos < 0 ? tgt : pos; k = Math.min(imgs.length - 1, Math.floor(p + 1e-6)); e = Math.max(0, p - k); };
+    let ready = false, failed = false, k = 0, b = 0, e = 0, dirty = true, hov = 0, hovT = 0, mx = .5, my = .5, tmx = .5, tmy = .5;
     function upload(i){
       const im = imgs[i]; if (tex[i] || failed || !im.complete || !im.naturalWidth) return;
       const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
@@ -3139,8 +3215,6 @@ void main(){
     stg.addEventListener('pointermove', ev => { if (ev.pointerType === 'touch') return; const r = stg.getBoundingClientRect(); tmx = (ev.clientX - r.left) / r.width; tmy = 1 - (ev.clientY - r.top) / r.height; hovT = 1; });
     stg.addEventListener('pointerleave', () => { hovT = 0; });
     function render(now){
-      sync();
-      const b = Math.min(k + 1, imgs.length - 1);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex[k]);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tex[b]);
       gl.uniform2f(U.uRes, cv.width, cv.height); gl.uniform2f(U.uSa, size[k][0], size[k][1]); gl.uniform2f(U.uSb, size[b][0], size[b][1]);
@@ -3148,19 +3222,17 @@ void main(){
       gl.drawArrays(gl.TRIANGLES, 0, 6);
     }
     return {
-      set(nk, ne){ const t = nk + ne; if (pos < 0) pos = t; if (Math.abs(t - tgt) > 0.0005){ tgt = t; dirty = true; } },
+      set(lo, hi, ne){ if (lo !== k || hi !== b || Math.abs(ne - e) > 0.0004){ k = lo; b = hi; e = ne; dirty = true; } },
       resize(){ if (ready){ resize(); render(performance.now()); } },
       frame(now){
         if (!ready) return;
         const r = stg.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
         hov += (hovT - hov) * 0.08; mx += (tmx - mx) * 0.12; my += (tmy - my) * 0.12;
-        const moving = Math.abs(tgt - pos) > 0.0004; pos = moving ? pos + (tgt - pos) * 0.085 : tgt;
-        sync();
-        if (dirty || moving || hov > 0.002 || (e > 0.001 && e < 0.999)){ render(now); dirty = false; }
+        if (dirty || hov > 0.002 || (e > 0.001 && e < 0.999)){ render(now); dirty = false; }
       }
     };
   })();
-  stageAt(0);
+  stageMix(0, 0, 0); stgAim(0);
 
   /* ---------- water ripple on every photo: one shared WebGL canvas moves to the photo under the pointer ----------
      Duotone photos are drawn with the same shader colouring as .duo; the portraits are drawn as they are. */
@@ -3803,7 +3875,7 @@ void main(){
   const nav = $('#nav'), stage = $('#heroStage'), dim = $('#heroDim'), heroContent = $('#heroContent'), portrait = $('#portrait');
   const sheets = $('.sheets'), darkZones = $$('.sheets [data-nav="dark"]'), booking = $('#booking'), foot = $('.foot');
   const mqRows = $$('.mq-row'), tl = $('#timeline'), tlFill = $('#tlFill'), tlGroups = $$('.tl-group'), tlRows = $$('.tl-row');
-  const hsSecs = $$('.hs'), reqSec = $('#requests'), reqPin = $('.req-pin'), tlLine = $('.tl-line');
+  const reqSec = $('#requests'), stgBox = $('#stg'), tlLine = $('.tl-line');
   const ctaBand = $('#cta'), ctaIn = $('#cta .band-in'), priceGrid = $('#priceGrid'), priceSlots = $$('#priceGrid .price-slot');
   const bookVisual = $('.book-visual'), quoteWords = $$('.book-quote .qw'), footWrap = $('.foot-wrap'), footIn = $$('.foot > .wrap');
   let bookWave = false, whyOn = false;
@@ -3811,9 +3883,7 @@ void main(){
   const place = $('#place'), placeFrame = $('#place iframe'), placePin = $('#place .pin'), placeCard = $('#place .place-card');
   // headings: plain words come from the left, the toned words from the right
   const driftHeads = $$('.h2[data-split], .foot-title').map(h => ({ h, k: -1, ws: $$('.w', h).map(w => [w, w.closest('.tone') ? 1 : -1]) }));
-  const scards = $$('.scard');
   const centerOf = el => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; };
-  // pinned strips: the section is as tall as the strip is wide, so it slides only while pinned
   // why cards: every text block as tall as the tallest, so the titles line up (the cards are equal height, text at the bottom)
   function alignWhy(){
     const t = $('.why-track'); if (!t) return;
@@ -3821,37 +3891,97 @@ void main(){
     t.style.setProperty('--wtxt', Math.max(...$$('.wcard-txt', t).map(x => x.offsetHeight)) + 'px');
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { alignWhy(); sizeStrips(); });
-  const whyIntro = $('.why-intro');
   const eduGrid = $('.edu-grid'), eduPhoto = $('#eduPhoto'), eduImg = $('#eduPhoto > img'), eduBadge = $('#eduPhoto .edu-badge');
-  const scardDims = $$('.scard-dim'), priceImgs = $$('.price-art img');
+  const priceImgs = $$('.price-art img');
   // back to the plain look of the blocks that a phone drives with the scroll
   function calmPhone(){
-    [eduPhoto, eduImg, eduBadge, place, placeFrame, placePin, placeCard, portrait, ...priceSlots, ...priceImgs, ...scards, ...bandSeq].forEach(el => { el.style.transform = ''; el.style.opacity = ''; el.style.clipPath = ''; });
-    scardDims.forEach(el => { el.style.opacity = ''; }); eduPhoto.style.removeProperty('--dim'); bandSeq.forEach(el => { el._done = false; });
+    [eduPhoto, eduImg, eduBadge, place, placeFrame, placePin, placeCard, portrait, ...priceSlots, ...priceImgs, ...bandSeq, stgBox].forEach(el => { el.style.transform = ''; el.style.opacity = ''; el.style.clipPath = ''; });
+    eduPhoto.style.removeProperty('--dim'); bandSeq.forEach(el => { el._done = false; });
   }
+  /* ---------- rows moved by hand: certificates, tests, reviews, why. The browser scrolls them (a finger, a trackpad); the arrows and the mouse are added here.
+     The page scroll never moves them ---------- */
+  const strips = $$('.hs-viewport').map(vp => {
+    const track = vp.firstElementChild, items = [...track.children].filter(x => !x.classList.contains('snp')), stack = track.id === 'testStack';
+    const what = vp.dataset.what;
+    vp.insertAdjacentHTML('afterend', `<div class="strip-bar"><button class="arrow" type="button" data-dir="-1" aria-label="${what}: назад">${icon('i-left')}</button><button class="arrow" type="button" data-dir="1" aria-label="${what}: далі">${icon('i-right')}</button><span class="strip-rail" aria-hidden="true"><i></i></span></div>`);
+    const bar = vp.nextElementSibling, rail = $('.strip-rail i', bar), btns = $$('.arrow', bar), dims = stack ? $$('.scard-dim', track) : [];
+    items.forEach((x, i) => { x.style.setProperty('--n', Math.min(i, 5)); x.draggable = false; });
+    let max = 0, offs = [0], goal = null, raf = 0;
+    // the browser snaps to where a card is drawn, so a card on its way in would pull the whole row along: snapping starts only when all are in place
+    if (motion) vp.addEventListener('animationstart', e => { if (e.animationName === 'rowIn' && !vp._in){ vp._in = true; setTimeout(() => vp.classList.add('rest'), 1700); } });
+    else vp.classList.add('rest');
+    const size = () => {
+      max = Math.max(0, vp.scrollWidth - vp.clientWidth);
+      const st = stack ? items[0].offsetWidth + (parseFloat(getComputedStyle(track).columnGap) || 0) : 0, o0 = stack ? 0 : items[0].offsetLeft;
+      offs = items.map((x, i) => Math.min(max, stack ? i * st : x.offsetLeft - o0));   // the test cards stick, so their own offset is no use
+      bar.hidden = max < 4; paint();
+    };
+    const paint = () => {
+      const x = vp.scrollLeft, a = goal == null ? x : goal;
+      rail.style.transform = `scaleX(${clamp((x + vp.clientWidth) / Math.max(1, vp.scrollWidth)).toFixed(4)})`;
+      btns[0].disabled = a < 3; btns[1].disabled = a > max - 3;
+      if (stack) items.forEach((c, i) => {   // the next card slides over this one, which sinks back a little
+        const st = offs[1] || 1, k = i < items.length - 1 ? clamp((x - offs[i]) / st) : 0;
+        c.style.transform = k < 0.001 ? '' : `scale(${(1 - k * 0.06).toFixed(4)})`; dims[i].style.opacity = k < 0.001 ? '' : (k * 0.5).toFixed(3);
+      });
+    };
+    const stop = () => { cancelAnimationFrame(raf); goal = null; vp.classList.remove('hand'); };
+    const to = left => {
+      cancelAnimationFrame(raf); left = clamp(left, 0, max);
+      if (reduce){ vp.scrollLeft = left; return; }
+      const a = vp.scrollLeft, d = left - a, ms = clamp(420 + Math.abs(d) * 0.35, 420, 900), t0 = performance.now();
+      goal = left; vp.classList.add('hand'); paint();   // «hand»: no snapping while the script moves the row
+      const go = now => { const p = clamp((now - t0) / ms); vp.scrollLeft = a + d * (1 - Math.pow(1 - p, 4)); if (p < 1) raf = requestAnimationFrame(go); else { stop(); paint(); } };
+      raf = requestAnimationFrame(go);
+    };
+    const step = dir => { const c = goal == null ? vp.scrollLeft : goal, n = dir > 0 ? offs.find(o => o > c + 4) : [...offs].reverse().find(o => o < c - 4); to(n == null ? dir > 0 ? max : 0 : n); };
+    btns.forEach(b => b.addEventListener('click', () => step(+b.dataset.dir)));
+    vp.addEventListener('scroll', paint, { passive: true });
+    vp.addEventListener('touchstart', stop, { passive: true });
+    vp.addEventListener('wheel', e => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) stop(); }, { passive: true });
+    // the mouse takes the row and lets it go; it settles on the nearest card in the direction of the move
+    let m = null;
+    vp.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button || max < 4) return; m = { x: e.clientX, l: e.clientX, t: e.timeStamp, v: 0, s: 0, on: false }; });
+    addEventListener('pointermove', e => {
+      if (!m || e.pointerType !== 'mouse') return;
+      if (!m.on){ if (Math.abs(e.clientX - m.x) < 6) return; stop(); m.on = true; m.x += Math.sign(e.clientX - m.x) * 6; m.s = vp.scrollLeft; vp.classList.add('hand', 'drag'); }
+      const dt = Math.max(1, e.timeStamp - m.t); m.v = m.v * 0.5 + (e.clientX - m.l) / dt * 0.5; m.l = e.clientX; m.t = e.timeStamp;
+      vp.scrollLeft = m.s - (e.clientX - m.x);
+    }, { passive: true });
+    const drop = e => {
+      if (!m) return; const d = m; m = null; if (!d.on) return;
+      vp.classList.remove('drag'); eatClick(vp);
+      const x = vp.scrollLeft, land = x - (e.timeStamp - d.t > 90 ? 0 : d.v * 260), fwd = land >= d.s;
+      let best = offs.reduce((q, o) => Math.abs(o - land) < Math.abs(q - land) ? o : q, offs[0]);
+      if (Math.abs(x - d.s) > 40 && Math.abs(best - d.s) < 4) best = (fwd ? offs.find(o => o > d.s + 4) : [...offs].reverse().find(o => o < d.s - 4)) ?? best;   // a clear pull always moves on
+      to(best);
+    };
+    addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
+    if (stack){
+      // the strip of the next card at the edge brings it in; a card reached with Tab comes forward too
+      const at = el => { const i = items.indexOf(el.closest('.scard')); return i < 0 || Math.abs((goal == null ? vp.scrollLeft : goal) - offs[i]) < 6 ? -1 : i; };
+      track.addEventListener('click', e => { const i = at(e.target); if (i >= 0){ e.preventDefault(); e.stopPropagation(); to(offs[i]); } }, true);
+      track.addEventListener('focusin', e => { const i = kbd ? at(e.target) : -1; if (i >= 0) to(offs[i]); });
+    }
+    return { vp, size };
+  });
   function sizeStrips(){
+    root.style.setProperty('--vw', root.clientWidth + 'px');   // the width without the scrollbar: the rows start exactly where the headings do
     if (page) return;   // the home blocks are hidden and measure as zero
     const sw = setMode(), sm = small();
-    // swipe version: the why heading stands above the strip and only the cards are swiped
-    { const t = $('.why-track'), v = t.parentElement; if (sw){ if (whyIntro.parentElement === t){ v.before(whyIntro); v.scrollLeft = 0; } } else if (whyIntro.parentElement !== t) t.prepend(whyIntro); }
     alignWhy();
-    const vh = screenH(), navB = nav.offsetTop + nav.offsetHeight, bar = !sm ? 0 : tight() ? 6 : 76;   // bar: room for the chat icon at the bottom of a phone
     priceGrid._c = null;   // card offsets for the deal-in are measured again after a resize
     if (sw) calmPhone();
-    hsSecs.forEach(sec => {
-      const track = sec.querySelector('.hs-track'), pin = sec.querySelector('.hs-pin');
-      if (sm && sec === whySec){ booking.style.marginTop = ''; root.classList.remove('slide-book'); }
-      if (sw){ sec._range = sec._run = 0; sec.style.height = ''; pin.style.top = ''; track.style.transform = ''; return; }
-      sec._range = Math.max(0, track.scrollWidth - innerWidth);
-      sec._run = sec._range * (sm ? 0.62 : 1);   // phones: the strip runs a little faster than the finger, so the page does not get too long
-      const h = pin.offsetHeight, cs = getComputedStyle(sec), room = vh - navB - bar;
-      sec._pad = parseFloat(cs.paddingTop) || 0;
-      sec._top = Math.round(h <= room - (sm ? 12 : 24) ? navB + (room - h) / 2 : vh - bar - h - (sm ? 10 : 24));   // centred under the nav, or bottom-aligned if taller
-      pin.style.top = sec._top + 'px';
-      const padB = parseFloat(cs.paddingBottom) || 0, tail = sec === whySec && !sm ? vh : 0;   // why: one more screen of pin, so the booking sheet slides up over it
-      sec.style.height = (sec._pad + h + sec._run + tail + padB) + 'px';
-      if (tail){ booking.style.marginTop = -(sec._top + h + padB) + 'px'; root.classList.add('slide-book'); }
-    });
+    strips.forEach(x => x.size());
+    // why, on a computer: the block stays in place while the booking sheet slides up over it
+    if (sm){ whySec.style.height = whyPin.style.top = booking.style.marginTop = ''; root.classList.remove('slide-book'); }
+    else {
+      const vh = innerHeight, navB = nav.offsetTop + nav.offsetHeight, h = whyPin.offsetHeight, cs = getComputedStyle(whySec), room = vh - navB;
+      const padT = parseFloat(cs.paddingTop) || 0, padB = parseFloat(cs.paddingBottom) || 0;
+      const top = Math.round(h <= room - 24 ? navB + (room - h) / 2 : vh - h - 24);   // centred under the nav, or bottom-aligned if taller
+      whyPin.style.top = top + 'px'; whySec.style.height = (padT + h + vh + padB) + 'px';
+      booking.style.marginTop = -(top + h + padB) + 'px'; root.classList.add('slide-book');
+    }
     // the timeline stops at the last group, nothing after it
     const last = tlGroups[tlGroups.length - 1];
     if (last){ const hh = g => g.querySelector('.tl-h').offsetHeight / 2; tlLine.style.top = (tlGroups[0].offsetTop + hh(tlGroups[0])) + 'px'; tlLine.style.bottom = (tl.offsetHeight - last.offsetTop - hh(last)) + 'px'; }
@@ -3886,9 +4016,10 @@ void main(){
     const show = y > vh * 0.8 && (sm || !bookVisible && !footVisible);   // phones: the icon stays from the end of the first screen to the footer
     fab.classList.toggle('hide', !show);
     if (!show) fab.classList.remove('open');
+    if (!stgTH) stageMix(...stgMixed);   // after a resize, or after a page: the titles are measured again
     if (!motion) return;
-    // requests (stage): the scroll drives the wipe from one picture to the next
-    if (!sm || pn) stageAt(clamp(-rq.top / Math.max(1, rq.height - reqPin.offsetHeight)));
+    // requests (stage): it comes up to its full size with the scroll; the pictures change only by hand
+    if (!sm || pn){ const k = Math.pow(1 - clamp((vh - rq.top) / (vh * 0.7)), 2); stgBox.style.transform = k < 0.001 ? '' : `scale(${(1 - k * 0.1).toFixed(4)})`; }
     // CTA band: the heading halves slide in from the sides, then the text, the button and the messengers follow in turn
     if (!sm || pn){
       const bp = clamp((vh - ctaBand.getBoundingClientRect().top) / (vh * 0.8));
@@ -3996,17 +4127,6 @@ void main(){
     tlFill.style.height = (tp * 100).toFixed(2) + '%';
     tlGroups.forEach(g => g.classList.toggle('on', g.getBoundingClientRect().top < vh * 0.6));
     { let ci = -1; tlRows.forEach((r, i) => { if (r.getBoundingClientRect().top < vh * 0.62) ci = i; }); tlRows.forEach((r, i) => r.classList.toggle('cur', i === ci)); }
-    // strips slide only while their pin is stuck: progress = how far the sticky pin has been carried
-    if (!sm || pn) hsSecs.forEach(sec => { const r = sec.getBoundingClientRect(); const p = clamp((sec._top - sec._pad - r.top) / Math.max(1, sec._run)); sec.querySelector('.hs-track').style.transform = `translate3d(${(-p * sec._range).toFixed(1)}px,0,0)`; });
-    // tests: each card shrinks a little as the next one slides over it
-    if (!sm || pn) scards.forEach((c, i) => {
-      const next = scards[i + 1]; if (!next){ c.style.transform = ''; return; }
-      const stickTop = parseFloat(getComputedStyle(c).top) || 0;
-      const k = clamp(1 - (next.getBoundingClientRect().top - stickTop) / (vh * 0.8));
-      c.style.transform = `scale(${(1 - k * 0.06).toFixed(4)})`;
-      if (sm){ c.firstElementChild.style.filter = ''; scardDims[i].style.opacity = (k * 0.45).toFixed(3); }   // a filter that changes every frame is heavy on phones, a veil is not
-      else { c.firstElementChild.style.filter = `brightness(${(1 - k * 0.35).toFixed(3)})`; scardDims[i].style.opacity = ''; }
-    });
   }
   let lastY = -1, lastW = 0, mqX = 0, lastScroll = scrollY;
   function frame(now){
@@ -4015,7 +4135,7 @@ void main(){
     if (rippleFX) rippleFX.frame(now);
     if (page){ lastScroll = scrollY; if (!reduce) requestAnimationFrame(frame); return; }
     if (silk) silk.frame(now);
-    if (stgGL) stgGL.frame(now);
+    stageTick(now); if (stgGL) stgGL.frame(now);
     fx += ((mx / innerWidth - 0.5) - fx) * 0.04; fy += ((my / innerHeight - 0.5) - fy) * 0.04;
     if (motion && !small()) portrait.style.transform = `translateX(-30%) translate3d(${(fx * -14).toFixed(2)}px,${(fy * -8 + clamp(scrollY / innerHeight) * 70).toFixed(2)}px,0)`;
     else if (pinned() && scrollY < innerHeight) portrait.style.transform = `translate3d(0,${(clamp(scrollY / innerHeight) * 46).toFixed(1)}px,0)`;
@@ -4035,29 +4155,6 @@ void main(){
     if (same){ scenes(); return; }   // only the phone's browser bars or its keyboard moved: the layout stays where it is
     stgTH = 0; if (stgGL) stgGL.resize();
     if (!page && silk) silk.resize(); sizeStrips(); scenes();
-  });
-  /* phones: a pinned strip moves with the page, and it also follows a sideways finger (touch-action:pan-y leaves the vertical scroll to the browser) */
-  hsSecs.forEach(sec => {
-    const box = sec.querySelector('.hs-viewport'); let id = null, x = 0, y = 0, v = 0, t = 0, on = false, raf = 0;
-    const move = dx => {
-      const a = sec.getBoundingClientRect().top + scrollY + sec._pad - sec._top, y0 = scrollY;
-      if (y0 < a - 2 || y0 > a + sec._run + 2) return false;
-      scrollTo(0, clamp(y0 - dx * sec._run / Math.max(1, sec._range), a, a + sec._run)); return true;
-    };
-    box.addEventListener('pointerdown', e => { cancelAnimationFrame(raf); if (e.pointerType !== 'touch' || !pinned()) return; id = e.pointerId; x = e.clientX; y = e.clientY; t = e.timeStamp; v = 0; on = false; });
-    box.addEventListener('pointermove', e => {
-      if (e.pointerId !== id) return;
-      if (!on){ if (Math.abs(e.clientX - x) < 8 || Math.abs(e.clientX - x) < Math.abs(e.clientY - y)) return; on = true; x = e.clientX; t = e.timeStamp; return; }
-      const dx = e.clientX - x, dt = Math.max(1, e.timeStamp - t); x = e.clientX; t = e.timeStamp; v = v * 0.5 + dx / dt * 0.5; move(dx);
-    });
-    const end = e => {
-      if (e.pointerId !== id) return; id = null;
-      if (!on || e.type === 'pointercancel' || e.timeStamp - t > 90) return;
-      let last = performance.now();
-      const glide = now => { const dt = Math.min(40, now - last); last = now; const ok = move(v * dt); v *= Math.exp(-dt / 320); if (ok && Math.abs(v) > 0.03) raf = requestAnimationFrame(glide); };
-      raf = requestAnimationFrame(glide);
-    };
-    box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
   });
   document.addEventListener('touchstart', () => {}, { passive: true });   // iPhones show the pressed state (:active) only when someone listens for touches
   addEventListener('afterprint', () => { sizeStrips(); scenes(); });
