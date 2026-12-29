@@ -264,7 +264,7 @@ ul{list-style:none}
 /* the cards come in from the side one after another: they show which way the row goes */
 .motion .hs-viewport:not(.in) .hs-track > *{opacity:0}
 .motion .hs-viewport.in .hs-track > :not(.snp){animation:rowIn 1s var(--ease) backwards;animation-delay:calc(var(--n,0) * 80ms)}
-@keyframes rowIn{from{opacity:0;transform:translate3d(110px,0,0)}}
+@keyframes rowIn{from{opacity:0;transform:translate3d(0,36px,0)}}   /* upwards only: nothing goes sideways while the page scrolls */
 /* under a row: the arrows and a thin line with the share already seen */
 .strip-bar{position:relative;z-index:2;display:flex;align-items:center;gap:8px;padding:0 var(--side)}
 .strip-bar[hidden]{display:none}
