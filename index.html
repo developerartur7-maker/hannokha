@@ -2716,7 +2716,7 @@ html.lock{overscroll-behavior:none}
   }
   addEventListener('scroll', () => { if (!smoothing) sTarget = sY = scrollY; if (page) pageY.set(page, scrollY); else homeY = scrollY; }, { passive: true });
   const pageY = new Map();
-  function jump(y){ smoothing = false; scrollTo(0, y); sTarget = sY = scrollY; }
+  function jump(y){ smoothing = false; whySnap = true; scrollTo(0, y); sTarget = sY = scrollY; }
   function smoothStep(now){
     const dt = clamp(now - sLast, 0, 64); sLast = now;   // by time, not by frame, so slow frames do not make it heavier
     if (!smoothing) return;
@@ -2866,8 +2866,10 @@ void main(){
       stamp(now); gl.uniform1f(uTime, reduce ? 12 : (now - t0) / 1000 + 12); gl.drawArrays(gl.TRIANGLES, 0, 3);
       list.forEach(s => { const k = crop(s); s.ctx.drawImage(glc, k.sx, k.sy, k.sw, k.sh, 0, 0, s.w, s.h); });
     }
+    const cover = $('.sheets');   // the page that slides over the first screen; its rounded corners show the silk a little longer than its top edge
     function frame(now){
-      const vis = surfaces.filter(s => { const r = s.c.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.width > 0; });
+      const covered = cover.getBoundingClientRect().top < -80;   // the first screen stays pinned beneath the whole page: nobody sees it there, so it is not drawn
+      const vis = surfaces.filter(s => { if (covered && s.host.id === 'hero') return false; const r = s.c.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.width > 0; });
       if (vis.length){ locate(); draw(now, vis); }
     }
     surfaces = $$('canvas.silk').map(c => ({ c, host: c.closest('section'), ctx: c.getContext('2d'), focus: +c.dataset.focus || 0, w: 1, h: 1 }));
@@ -3916,6 +3918,24 @@ void main(){
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { alignWhy(); sizeStrips(); });
   const whyIntro = $('.why-intro'), whyTrack = $('#whyTrack');
   let whyRange = 0, whyRun = 0, whyPad = 0, whyTop = 0;   // how far the strip goes, how much page scroll that takes, and where it is pinned
+  // The strip follows the scroll with a short soft motion of its own. The page moves in whole pixels, and in a big and then a small step
+  // when a frame comes late; copied one to one, that made the cards tremble. whySnap: go straight to the place; whyHeld: a finger holds the strip
+  const WHY_SOFT = 50;   // ms
+  let whyX = 0, whyV = 0, whyLast = 0, whyDt = 16.7, whySnap = true, whyHeld = false;
+  function whyMove(now){
+    whyDt += (clamp(now - whyLast, 1, 50) - whyDt) * 0.12; whyLast = now;   // an even pace, whatever a single frame does
+    if (!whyRange) return;
+    const r = whySec.getBoundingClientRect(), part = smoothing ? sY - scrollY : 0;   // part: what the browser cut off the scroll position
+    const goal = -clamp((whyTop - whyPad - r.top + part) / Math.max(1, whyRun)) * whyRange;
+    if (whySnap || whyHeld || r.bottom < 0 || r.top > innerHeight || (Math.abs(goal - whyX) < 0.1 && Math.abs(whyV) < 0.01)){
+      whyV = 0; if (goal === whyX && !whySnap) return;
+      whyX = goal; whySnap = false;
+    } else {   // a spring without a bounce
+      const w = 2 / WHY_SOFT, e = Math.exp(-w * whyDt), d = whyX - goal, t = (whyV + w * d) * whyDt;
+      whyV = (whyV - w * t) * e; whyX = goal + (d + t) * e;
+    }
+    whyTrack.style.transform = `translate3d(${whyX.toFixed(2)}px,0,0)`;
+  }
   const eduGrid = $('.edu-grid'), eduPhoto = $('#eduPhoto'), eduImg = $('#eduPhoto > img'), eduBadge = $('#eduPhoto .edu-badge');
   const priceImgs = $$('.price-art img');
   // back to the plain look of the blocks that a phone drives with the scroll
@@ -4004,7 +4024,8 @@ void main(){
     priceGrid._c = null;   // card offsets for the deal-in are measured again after a resize
     if (sw) calmPhone();
     strips.forEach(x => x.size());
-    // why: the section is as tall as its strip is wide, so the strip slides only while it is pinned
+    // why: the section is as tall as its strip is wide, so the strip slides only while it is pinned (whyMove: progress = how far the pin has been carried)
+    whySnap = true;
     if (sm){ booking.style.marginTop = ''; root.classList.remove('slide-book'); }
     if (sw){ whyRange = whyRun = 0; whySec.style.height = whyPin.style.top = whyTrack.style.transform = ''; }
     else {
@@ -4085,8 +4106,6 @@ void main(){
         priceImgs[i].style.transform = k < 0.0005 ? '' : `scale(${(1 + k * 0.28).toFixed(4)})`;
       });
     }
-    // why: the strip slides only while its pin is stuck: progress = how far the sticky pin has been carried
-    if (!sm || pn){ const p = clamp((whyTop - whyPad - whySec.getBoundingClientRect().top) / Math.max(1, whyRun)); whyTrack.style.transform = `translate3d(${(-p * whyRange).toFixed(1)}px,0,0)`; }
     // why → booking: the booking sheet slides up over the pinned why block, which sinks back a little; its photo and form follow
     if (!sm){
       const bt = booking.getBoundingClientRect().top, ov = clamp((vh - bt) / vh);
@@ -4173,6 +4192,7 @@ void main(){
     if (scrollY !== lastY || innerWidth !== lastW){ lastY = scrollY; lastW = innerWidth; scenes(); }
     if (rippleFX) rippleFX.frame(now);
     if (page){ lastScroll = scrollY; if (!reduce) requestAnimationFrame(frame); return; }
+    whyMove(now);
     if (silk) silk.frame(now);
     stageTick(now); if (stgGL) stgGL.frame(now);
     fx += ((mx / innerWidth - 0.5) - fx) * 0.04; fy += ((my / innerHeight - 0.5) - fy) * 0.04;
@@ -4186,22 +4206,23 @@ void main(){
   }
   /* phones: the why strip moves with the page, and it also follows a sideways finger (touch-action:pan-y leaves the vertical scroll to the browser) */
   {
-    const box = whyTrack.parentElement; let id = null, x = 0, y = 0, v = 0, t = 0, on = false, raf = 0;
+    const box = whyTrack.parentElement; let id = null, x = 0, y = 0, v = 0, t = 0, on = false, raf = 0, at = 0;
     const move = dx => {
       const a = whySec.getBoundingClientRect().top + scrollY + whyPad - whyTop, y0 = scrollY;
       if (y0 < a - 2 || y0 > a + whyRun + 2) return false;
-      scrollTo(0, clamp(y0 - dx * whyRun / Math.max(1, whyRange), a, a + whyRun)); return true;
+      if (Math.abs(at - y0) > 1.5) at = y0;
+      at = clamp(at - dx * whyRun / Math.max(1, whyRange), a, a + whyRun); scrollTo(0, at); return true;
     };
-    box.addEventListener('pointerdown', e => { cancelAnimationFrame(raf); if (e.pointerType !== 'touch' || !pinned()) return; id = e.pointerId; x = e.clientX; y = e.clientY; t = e.timeStamp; v = 0; on = false; });
+    box.addEventListener('pointerdown', e => { cancelAnimationFrame(raf); if (e.pointerType !== 'touch' || !pinned()) return; at = scrollY; id = e.pointerId; x = e.clientX; y = e.clientY; t = e.timeStamp; v = 0; on = false; });
     box.addEventListener('pointermove', e => {
       if (e.pointerId !== id) return;
-      if (!on){ if (Math.abs(e.clientX - x) < 8 || Math.abs(e.clientX - x) < Math.abs(e.clientY - y)) return; on = true; x = e.clientX; t = e.timeStamp; return; }
+      if (!on){ if (Math.abs(e.clientX - x) < 8 || Math.abs(e.clientX - x) < Math.abs(e.clientY - y)) return; on = whyHeld = true; x = e.clientX; t = e.timeStamp; return; }
       const dx = e.clientX - x, dt = Math.max(1, e.timeStamp - t); x = e.clientX; t = e.timeStamp; v = v * 0.5 + dx / dt * 0.5; move(dx);
     });
     const end = e => {
-      if (e.pointerId !== id) return; id = null;
+      if (e.pointerId !== id) return; id = null; whyHeld = false;
       if (!on || e.type === 'pointercancel' || e.timeStamp - t > 90) return;
-      let last = performance.now();
+      let last = performance.now(); whyV = v;
       const glide = now => { const dt = Math.min(40, now - last); last = now; const ok = move(v * dt); v *= Math.exp(-dt / 320); if (ok && Math.abs(v) > 0.03) raf = requestAnimationFrame(glide); };
       raf = requestAnimationFrame(glide);
     };
