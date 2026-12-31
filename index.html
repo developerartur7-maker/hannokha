@@ -251,10 +251,10 @@ ul{list-style:none}
 .tl-logo{display:block;width:96px;height:96px;border-radius:50%;box-shadow:0 14px 30px -18px rgba(27,5,7,.45)}
 @media (max-width:1240px){.tl-row.has-logo{grid-template-columns:96px minmax(0,1fr);row-gap:12px} .has-logo .tl-logo{grid-row:1 / span 2} .has-logo .pill{grid-column:2;justify-self:start}}
 
-/* phones: how wide a card of a row is, so the next one shows at the edge; the same for the requests, the tests and the reviews */
+/* phones: how wide a card of a row is, so the next one shows at the edge; the same for the requests, the tests, the reviews and the why cards */
 @media (max-width:860px){:root{--rw:78vw}}
 @media (min-width:601px) and (max-width:860px){:root{--rw:46vw}}
-/* ---------- rows moved by hand (certificates, tests, reviews): the browser scrolls them sideways, the page scroll never does ---------- */
+/* ---------- rows moved by hand (certificates, tests, reviews, why): the browser scrolls them sideways, the page scroll never does ---------- */
 .hs{position:relative;padding:clamp(96px,10vw,150px) 0}
 .hs-viewport{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;scroll-padding-inline:var(--side)}
 .hs-viewport::-webkit-scrollbar{display:none}
@@ -445,22 +445,28 @@ ul{list-style:none}
 .qa.open .qa-a{height:auto}
 .qa-a p{font-size:15.5px;line-height:1.7;color:var(--ink-2);padding:0 80px 26px 84px;max-width:720px}
 
-/* ---------- 9. why: pinned strip like the Dizev «Work process» block, the only one that moves with the page scroll; cards go from the darkest to the lightest tone ---------- */
+/* ---------- 9. why: the heading on the left stands still, the row of cards beside it is moved by hand; cards go from the darkest to the lightest tone ---------- */
 .why{position:relative;isolation:isolate;color:var(--c4);background:var(--c1)}
 .why-bg{position:absolute;inset:0;z-index:0;pointer-events:none}
 .why-bg-in{position:sticky;top:0;height:100vh;overflow:hidden}
 .why-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(27,5,7,.42),rgba(27,5,7,.2) 45%,rgba(27,5,7,.5));pointer-events:none}
 .why-bg-in::after{content:"";position:absolute;inset:0;opacity:.14;mix-blend-mode:overlay;background-image:var(--grain)}
-.why .hs-pin{position:sticky;top:0;z-index:1;display:flex;flex-direction:column;overflow:hidden}
-.why-view{overflow:hidden}
-.why-track{display:flex;width:max-content;align-items:stretch;gap:clamp(16px,1.6vw,24px);padding:0 var(--pad);will-change:transform}
-.why-intro{flex:none;width:calc(62vw - var(--pad));display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:22px;padding-bottom:4px}
+.why .hs-pin{position:sticky;top:0;z-index:1}
+.why-grid{--gapl:28px;display:grid;grid-template-columns:calc(var(--side) + min(480px,37vw) + clamp(8px,3vw,48px)) minmax(0,1fr);align-items:end}
+.why-row{min-width:0}
+.why-row .hs-viewport{scroll-padding-left:var(--gapl);-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--gapl));mask-image:linear-gradient(90deg,transparent,#000 var(--gapl))}   /* cards leave under a soft edge next to the heading */
+.why-track{align-items:stretch;gap:clamp(16px,1.6vw,24px);padding:0 var(--side) 0 var(--gapl)}
+.why-row .strip-bar{margin-top:28px;padding:0 var(--side) 0 var(--gapl)}
+.why-intro{display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:22px;padding:0 0 76px var(--side)}   /* its last line stands level with the bottom of the cards */
+.why .strip-bar .arrow{border-color:rgba(255,244,236,.3);color:var(--c4)}
+@media (hover:hover){.why .strip-bar .arrow:hover{background:var(--c4);border-color:var(--c4);color:var(--c0)}}
+.why .strip-rail{background:rgba(255,244,236,.18)} .why .strip-rail i{background:var(--c4)}
 .why-intro > *{max-width:480px}
 .why-intro .lead{max-width:34ch}
 .why-cta{display:grid;gap:12px;justify-items:start;margin-top:10px}
 .why-cta span{font-size:13px;color:rgba(255,244,236,.6)}
 /* smaller cards: icon ring and a small index on top, the title with its description under it at the bottom */
-.wcard{flex:none;position:relative;width:clamp(340px,28vw,430px);min-height:clamp(420px,56vh,500px);display:flex;flex-direction:column;justify-content:space-between;gap:48px;
+.wcard{flex:none;position:relative;width:clamp(320px,25vw,390px);min-height:clamp(420px,56vh,500px);display:flex;flex-direction:column;justify-content:space-between;gap:48px;
   padding:clamp(28px,2.4vw,36px);border-radius:var(--r-lg);border:1px solid rgba(255,244,236,.1);box-shadow:0 50px 100px -50px rgba(0,0,0,.75);color:var(--c4);overflow:hidden;isolation:isolate}
 .wcard::before{content:"";position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity .5s var(--ease);background:radial-gradient(340px circle at var(--mx,50%) var(--my,50%),rgba(255,244,236,.14),transparent 70%)}
 @media (hover:hover){.wcard:hover::before{opacity:1}}
@@ -1010,13 +1016,13 @@ html.lock{overscroll-behavior:none}
   .edu-grid,.faq-grid,.book{grid-template-columns:minmax(0,1fr)}
   .why-track{gap:12px;padding-bottom:6px}
   .strip-bar .arrow{width:44px;height:44px}
-  .swipe .why .hs-pin{position:relative;top:auto}
-  .swipe .why{height:auto}
-  .swipe .why-view{overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;scroll-padding-inline:var(--pad)}
-  .swipe .why-track{transform:none!important}
-  .swipe .why-intro{width:auto;padding:0 var(--pad) 32px}   /* app.js lifts it out of the strip there */
+  .why .hs-pin{position:relative}
+  .why-grid{--gapl:var(--pad);display:block}
+  .why-intro{padding:0 var(--pad) 32px}
+  .why-row .hs-viewport{-webkit-mask-image:none;mask-image:none}
+  .why-row .strip-bar{margin-top:16px}
   .why-intro .h2{max-width:none}
-  .wcard{width:78vw;max-width:340px;min-height:380px;gap:28px;scroll-snap-align:start}
+  .wcard{width:var(--rw);min-height:380px;gap:28px}
   .band,.scard-in{clip-path:inset(0 round 32px);border-radius:32px}
   .edu-photo,.faq-card{position:relative;top:0;aspect-ratio:4/4.2}
   .faq-card{display:none}
@@ -1535,9 +1541,7 @@ html.lock{overscroll-behavior:none}
   .rev blockquote{flex:none;-webkit-line-clamp:4;font-size:20px;margin:10px 0 14px}   /* whole lines only: the text never shrinks to fit */
   .rev-add,.rev-add .btn{width:100%}
   .wcard{min-height:0;height:clamp(340px,calc(100vh - 200px),450px);height:clamp(340px,calc(100svh - 200px),450px)}
-  /* why: the strip moves with the scroll and follows a sideways finger */
-  html:not(.swipe) .why-view{touch-action:pan-y}
-  html:not(.swipe) .why-intro{width:calc(100vw - var(--pad) - 44px);padding:0;gap:18px}
+  .why-intro{gap:18px}
   .tests-all{width:100%}
   .tests-all .btn{width:100%}
   .scard-in{grid-template-rows:minmax(0,1fr);min-height:clamp(352px,calc(100vh - 196px),480px);min-height:clamp(352px,calc(100svh - 196px),480px);background:var(--c1)}
@@ -1573,8 +1577,8 @@ html.lock{overscroll-behavior:none}
   .m-menu.open nav a:nth-child(1){transition-delay:.08s}.m-menu.open nav a:nth-child(2){transition-delay:.13s}.m-menu.open nav a:nth-child(3){transition-delay:.18s}
   .m-menu.open nav a:nth-child(4){transition-delay:.23s}.m-menu.open nav a:nth-child(5){transition-delay:.28s}.m-menu.open nav a:nth-child(6){transition-delay:.33s}
 }
+@media (max-width:350px){.wcard{padding:20px;gap:14px}}   /* the narrowest phones: the longest texts still fit in the card */
 @media (min-width:601px) and (max-width:860px){
-  .wcard{width:46vw}
   .band-msgr{width:436px;margin-left:auto;margin-right:auto}
   .band-in > .btn{align-self:center;width:436px;margin:0}
 }
@@ -1845,18 +1849,17 @@ html.lock{overscroll-behavior:none}
       </div>
     </section>
 
-    <!-- 9. Why: pinned; the heading and tall cards slide right to left while you scroll (the Dizev «Work process» idea) -->
+    <!-- 9. Why: the heading stands still, the cards beside it are moved by hand -->
     <section class="hs why dark" id="why" data-nav="dark">
       <div class="why-bg" aria-hidden="true"><div class="why-bg-in"><canvas class="silk" data-focus="0.12"></canvas><span class="why-shade"></span><span class="why-dim"></span></div></div>
       <div class="hs-pin">
-        <div class="why-view">
-          <div class="why-track" id="whyTrack">
+        <div class="why-grid">
             <div class="why-intro">
               <h2 class="h2" data-split>Чому пацієнти <span class="tone">обирають мене</span></h2>
               <p class="lead">Кілька принципів, на яких тримається моя робота з кожним пацієнтом.</p>
               <div class="why-cta"><button class="btn btn-light" type="button" data-book data-magnet>Записатися на консультацію</button><span>Підтвердження протягом дня</span></div>
             </div>
-          </div>
+            <div class="why-row"><div class="hs-viewport" data-what="Принципи роботи"><div class="hs-track why-track" id="whyTrack"></div></div></div>
         </div>
       </div>
     </section>
@@ -2372,7 +2375,6 @@ html.lock{overscroll-behavior:none}
   // phones get the same scroll effects as the computer. «swipe» is the plain version without them: reduced motion and phones held sideways
   const setMode = () => { const sw = small() && (!motion || screenH() < 500); root.classList.toggle('swipe', sw); return sw; };
   const pinned = () => small() && !root.classList.contains('swipe');
-  const tight = () => small() && screenH() < 620;   // small phones: a pinned strip needs the whole height
   setMode();
   const us = (id, w = 900) => `https://images.unsplash.com/photo-${id}?w=${w}&q=72&auto=format&fit=crop`;
   const icon = (id, cls = 'ico') => `<svg class="${cls}"><use href="#${id}"/></svg>`;
@@ -2708,7 +2710,7 @@ html.lock{overscroll-behavior:none}
   }
   addEventListener('scroll', () => { if (!smoothing) sTarget = sY = scrollY; if (page) pageY.set(page, scrollY); else homeY = scrollY; }, { passive: true });
   const pageY = new Map();
-  function jump(y){ smoothing = false; whySnap = true; scrollTo(0, y); sTarget = sY = scrollY; }
+  function jump(y){ smoothing = false; scrollTo(0, y); sTarget = sY = scrollY; }
   function smoothStep(now){
     const dt = clamp(now - sLast, 0, 64); sLast = now;   // by time, not by frame, so slow frames do not make it heavier
     if (!smoothing) return;
@@ -3908,26 +3910,6 @@ void main(){
     t.style.setProperty('--wtxt', Math.max(...$$('.wcard-txt', t).map(x => x.offsetHeight)) + 'px');
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { alignWhy(); sizeStrips(); });
-  const whyIntro = $('.why-intro'), whyTrack = $('#whyTrack');
-  let whyRange = 0, whyRun = 0, whyPad = 0, whyTop = 0;   // how far the strip goes, how much page scroll that takes, and where it is pinned
-  // The strip follows the scroll with a short soft motion of its own. The page moves in whole pixels, and in a big and then a small step
-  // when a frame comes late; copied one to one, that made the cards tremble. whySnap: go straight to the place; whyHeld: a finger holds the strip
-  const WHY_SOFT = 50;   // ms
-  let whyX = 0, whyV = 0, whyLast = 0, whyDt = 16.7, whySnap = true, whyHeld = false;
-  function whyMove(now){
-    whyDt += (clamp(now - whyLast, 1, 50) - whyDt) * 0.12; whyLast = now;   // an even pace, whatever a single frame does
-    if (!whyRange) return;
-    const r = whySec.getBoundingClientRect(), part = smoothing ? sY - scrollY : 0;   // part: what the browser cut off the scroll position
-    const goal = -clamp((whyTop - whyPad - r.top + part) / Math.max(1, whyRun)) * whyRange;
-    if (whySnap || whyHeld || r.bottom < 0 || r.top > innerHeight || (Math.abs(goal - whyX) < 0.1 && Math.abs(whyV) < 0.01)){
-      whyV = 0; if (goal === whyX && !whySnap) return;
-      whyX = goal; whySnap = false;
-    } else {   // a spring without a bounce
-      const w = 2 / WHY_SOFT, e = Math.exp(-w * whyDt), d = whyX - goal, t = (whyV + w * d) * whyDt;
-      whyV = (whyV - w * t) * e; whyX = goal + (d + t) * e;
-    }
-    whyTrack.style.transform = `translate3d(${whyX.toFixed(2)}px,0,0)`;
-  }
   const eduGrid = $('.edu-grid'), eduPhoto = $('#eduPhoto'), eduImg = $('#eduPhoto > img'), eduBadge = $('#eduPhoto .edu-badge');
   const priceImgs = $$('.price-art img');
   // back to the plain look of the blocks that a phone drives with the scroll
@@ -3935,7 +3917,7 @@ void main(){
     [eduPhoto, eduImg, eduBadge, place, placeFrame, placePin, placeCard, portrait, ...priceSlots, ...priceImgs, ...bandSeq, stgBox].forEach(el => { el.style.transform = ''; el.style.opacity = ''; el.style.clipPath = ''; });
     eduPhoto.style.removeProperty('--dim'); bandSeq.forEach(el => { el._done = false; });
   }
-  /* ---------- rows moved by hand: certificates, tests, reviews, and on phones the requests. The browser scrolls them (a finger, a trackpad); the arrows and the mouse are added here.
+  /* ---------- rows moved by hand: certificates, tests, reviews, why, and on phones the requests. The browser scrolls them (a finger, a trackpad); the arrows and the mouse are added here.
      The page scroll never moves them ---------- */
   const strips = $$('.hs-viewport').map(vp => {
     const track = vp.firstElementChild, items = [...track.children].filter(x => !x.classList.contains('snp')), stack = track.id === 'testStack', self = vp.id === 'reqRow';   // self: this row also moves on by itself
@@ -4050,28 +4032,19 @@ void main(){
     root.style.setProperty('--vw', root.clientWidth + 'px');   // the width without the scrollbar: the rows start exactly where the headings do
     if (page) return;   // the home blocks are hidden and measure as zero
     const sw = setMode(), sm = small();
-    // swipe version: the why heading stands above the strip and only the cards are swiped
-    { const v = whyTrack.parentElement; if (sw){ if (whyIntro.parentElement === whyTrack){ v.before(whyIntro); v.scrollLeft = 0; } } else if (whyIntro.parentElement !== whyTrack) whyTrack.prepend(whyIntro); }
     alignWhy();
     priceGrid._c = null;   // card offsets for the deal-in are measured again after a resize
     if (sw) calmPhone();
     if (!sm) stgImgs.forEach(d => { d.firstElementChild.loading = 'eager'; });   // a tablet turned to the wide layout: now the stage needs its photos
     strips.forEach(x => x.size());
-    // why: the section is as tall as its strip is wide, so the strip slides only while it is pinned (whyMove: progress = how far the pin has been carried)
-    whySnap = true;
-    if (sm){ booking.style.marginTop = ''; root.classList.remove('slide-book'); }
-    if (sw){ whyRange = whyRun = 0; whySec.style.height = whyPin.style.top = whyTrack.style.transform = ''; }
+    // why, on a computer: the block stays in place while the booking sheet slides up over it
+    if (sm){ whySec.style.height = whyPin.style.top = booking.style.marginTop = ''; root.classList.remove('slide-book'); }
     else {
-      const vh = screenH(), navB = nav.offsetTop + nav.offsetHeight, bar = !sm ? 0 : tight() ? 6 : 76;   // bar: room for the chat icon at the bottom of a phone
-      whyRange = Math.max(0, whyTrack.scrollWidth - innerWidth);
-      whyRun = whyRange * (sm ? 0.62 : 1);   // phones: the strip runs a little faster than the finger, so the page does not get too long
-      const h = whyPin.offsetHeight, cs = getComputedStyle(whySec), room = vh - navB - bar, padB = parseFloat(cs.paddingBottom) || 0;
-      whyPad = parseFloat(cs.paddingTop) || 0;
-      whyTop = Math.round(h <= room - (sm ? 12 : 24) ? navB + (room - h) / 2 : vh - bar - h - (sm ? 10 : 24));   // centred under the nav, or bottom-aligned if taller
-      whyPin.style.top = whyTop + 'px';
-      const tail = sm ? 0 : vh;   // one more screen of pin, so the booking sheet slides up over it
-      whySec.style.height = (whyPad + h + whyRun + tail + padB) + 'px';
-      if (tail){ booking.style.marginTop = -(whyTop + h + padB) + 'px'; root.classList.add('slide-book'); }
+      const vh = innerHeight, navB = nav.offsetTop + nav.offsetHeight, h = whyPin.offsetHeight, cs = getComputedStyle(whySec), room = vh - navB;
+      const padT = parseFloat(cs.paddingTop) || 0, padB = parseFloat(cs.paddingBottom) || 0;
+      const top = Math.round(h <= room - 24 ? navB + (room - h) / 2 : vh - h - 24);   // centred under the nav, or bottom-aligned if taller
+      whyPin.style.top = top + 'px'; whySec.style.height = (padT + h + vh + padB) + 'px';
+      booking.style.marginTop = -(top + h + padB) + 'px'; root.classList.add('slide-book');
     }
     // the timeline stops at the last group, nothing after it
     const last = tlGroups[tlGroups.length - 1];
@@ -4225,7 +4198,6 @@ void main(){
     if (scrollY !== lastY || innerWidth !== lastW){ lastY = scrollY; lastW = innerWidth; scenes(); }
     if (rippleFX) rippleFX.frame(now);
     if (page){ lastScroll = scrollY; if (!reduce) requestAnimationFrame(frame); return; }
-    whyMove(now);
     if (silk) silk.frame(now);
     if (small()) reqStrip.tick(now); else { stageTick(now); if (stgGL) stgGL.frame(now); }
     fx += ((mx / innerWidth - 0.5) - fx) * 0.04; fy += ((my / innerHeight - 0.5) - fy) * 0.04;
@@ -4236,30 +4208,6 @@ void main(){
     mqX += 0.35 + Math.abs(v) * 0.6;
     mqRows.forEach(r => { const t = r.firstElementChild, w = t.scrollWidth / 2 || 1; const x = ((mqX * (r.dataset.dir === '1' ? 1 : -1)) % w + w) % w; t.style.transform = `translate3d(${(-x).toFixed(1)}px,0,0)`; });
     if (!reduce) requestAnimationFrame(frame);
-  }
-  /* phones: the why strip moves with the page, and it also follows a sideways finger (touch-action:pan-y leaves the vertical scroll to the browser) */
-  {
-    const box = whyTrack.parentElement; let id = null, x = 0, y = 0, v = 0, t = 0, on = false, raf = 0, at = 0;
-    const move = dx => {
-      const a = whySec.getBoundingClientRect().top + scrollY + whyPad - whyTop, y0 = scrollY;
-      if (y0 < a - 2 || y0 > a + whyRun + 2) return false;
-      if (Math.abs(at - y0) > 1.5) at = y0;
-      at = clamp(at - dx * whyRun / Math.max(1, whyRange), a, a + whyRun); scrollTo(0, at); return true;
-    };
-    box.addEventListener('pointerdown', e => { cancelAnimationFrame(raf); if (e.pointerType !== 'touch' || !pinned()) return; at = scrollY; id = e.pointerId; x = e.clientX; y = e.clientY; t = e.timeStamp; v = 0; on = false; });
-    box.addEventListener('pointermove', e => {
-      if (e.pointerId !== id) return;
-      if (!on){ if (Math.abs(e.clientX - x) < 8 || Math.abs(e.clientX - x) < Math.abs(e.clientY - y)) return; on = whyHeld = true; x = e.clientX; t = e.timeStamp; return; }
-      const dx = e.clientX - x, dt = Math.max(1, e.timeStamp - t); x = e.clientX; t = e.timeStamp; v = v * 0.5 + dx / dt * 0.5; move(dx);
-    });
-    const end = e => {
-      if (e.pointerId !== id) return; id = null; whyHeld = false;
-      if (!on || e.type === 'pointercancel' || e.timeStamp - t > 90) return;
-      let last = performance.now(); whyV = v;
-      const glide = now => { const dt = Math.min(40, now - last); last = now; const ok = move(v * dt); v *= Math.exp(-dt / 320); if (ok && Math.abs(v) > 0.03) raf = requestAnimationFrame(glide); };
-      raf = requestAnimationFrame(glide);
-    };
-    box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
   }
   sizeStrips(); if (document.fonts) document.fonts.ready.then(() => { sizeStrips(); scenes(); });
   route(); scenes();
